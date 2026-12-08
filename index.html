@@ -3,9 +3,60 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WarungKu POS — Online/Offline & Cloud Sync</title>
+  <title>WarungKu POS — Kasir, Stok, Sync & Cetak Struk/Laporan</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <style id="dynamicPrintStyle">
+    @media print {
+      @page { size: 58mm auto; margin: 0; }
+      body * { visibility: hidden !important; }
+      #receiptPrintArea, #receiptPrintArea * { visibility: visible !important; }
+      #receiptPrintArea {
+        display: block !important;
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 58mm !important;
+        padding: 3mm 2.5mm !important;
+        margin: 0 !important;
+        background: #fff !important;
+        color: #000 !important;
+        font-family: 'Courier New', Courier, monospace !important;
+        font-size: 11px !important;
+        line-height: 1.35 !important;
+      }
+    }
+  </style>
+  <style id="reportPrintStyle" media="print">
+    @media print {
+      body.printing-report {
+        background: #fff !important;
+        color: #000 !important;
+        padding-bottom: 0 !important;
+      }
+      body.printing-report * {
+        visibility: hidden !important;
+      }
+      body.printing-report #reportPrintArea,
+      body.printing-report #reportPrintArea * {
+        visibility: visible !important;
+      }
+      body.printing-report #reportPrintArea {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #fff !important;
+        color: #000 !important;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 14mm;
+      }
+    }
+  </style>
   <style>
     body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   </style>
@@ -18,25 +69,23 @@
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center font-bold text-lg">W</div>
         <div>
-          <h1 class="font-bold text-base leading-tight">WarungKu POS</h1>
+          <h1 id="headerStoreName" class="font-bold text-base leading-tight">WarungKu POS</h1>
           <p id="netStatus" class="text-[11px] text-emerald-100">Mengecek koneksi...</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
-        <!-- Tombol Sync Cepat -->
         <button onclick="syncNow()" id="btnQuickSync" title="Sinkronisasi dengan Google Sheets"
           class="px-3 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-xs font-semibold flex items-center gap-1.5 border border-emerald-500/40">
           <span id="syncIcon">🔄</span>
-          <span id="syncLabel" class="hidden sm:inline">Sync</span>
+          <span class="hidden sm:inline">Sync</span>
         </button>
 
-        <!-- Desktop Tabs -->
         <nav class="hidden md:flex items-center gap-1 bg-emerald-800/70 p-1 rounded-xl">
           <button onclick="switchTab('kasir')" data-tab="kasir" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium bg-white text-emerald-800">Kasir</button>
           <button onclick="switchTab('stok')" data-tab="stok" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-emerald-100 hover:bg-emerald-700">Stok & Harga</button>
           <button onclick="switchTab('laporan')" data-tab="laporan" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-emerald-100 hover:bg-emerald-700">Laporan & L/R</button>
-          <button onclick="switchTab('data')" data-tab="data" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-emerald-100 hover:bg-emerald-700">Sync & Data</button>
+          <button onclick="switchTab('data')" data-tab="data" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-emerald-100 hover:bg-emerald-700">Struk, Sync & Data</button>
         </nav>
       </div>
     </div>
@@ -111,9 +160,14 @@
               <span id="changeDisplay">Rp 0</span>
             </div>
 
-            <button onclick="checkout()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm">
-              ✓ Selesai & Simpan Transaksi
-            </button>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+              <button onclick="checkout(false)" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm shadow-sm">
+                ✓ Simpan Tanpa Struk
+              </button>
+              <button onclick="checkout(true)" class="py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm">
+                🖨️ Simpan & Cetak Struk
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -200,9 +254,14 @@
             <button onclick="setReportMode('custom')" data-mode="custom" class="rep-mode px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Berkala Kustom</button>
           </div>
 
-          <button onclick="exportReportCSV()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900">
-            ⬇ Export CSV
-          </button>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="printStandardReport()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">
+              🖨️ Cetak Laporan L/R
+            </button>
+            <button onclick="exportReportCSV()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900">
+              ⬇ Export CSV
+            </button>
+          </div>
         </div>
 
         <div id="customDateBox" class="hidden flex flex-wrap items-center gap-2 pt-1 text-xs">
@@ -247,6 +306,7 @@
                 <th class="p-2.5">Total Jual</th>
                 <th class="p-2.5">Modal</th>
                 <th class="p-2.5">Untung</th>
+                <th class="p-2.5 text-right">Struk</th>
               </tr>
             </thead>
             <tbody id="txTableBody" class="divide-y"></tbody>
@@ -255,9 +315,48 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 4: SYNC, BEBAN & BACKUP ==================== -->
+    <!-- ==================== TAB 4: STRUK, SYNC & DATA ==================== -->
     <section id="view-data" class="tab-view hidden space-y-4">
-      <!-- Pengaturan Sinkronisasi Google Sheets -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-bold text-base">Pengaturan Struk & Printer Thermal (Bluetooth / USB)</h2>
+            <p class="text-xs text-slate-500">Pilih ukuran kertas sesuai printer thermal Anda (58mm standar mobile atau 80mm kasir meja).</p>
+          </div>
+          <button onclick="testPrintReceipt()" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold">
+            🖨️ Tes Cetak Struk
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs sm:text-sm">
+          <div>
+            <label class="text-xs font-medium text-slate-600">Nama Warung / Toko</label>
+            <input id="cfgStoreName" type="text" placeholder="WARUNG BERKAH"
+              class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300" />
+          </div>
+          <div>
+            <label class="text-xs font-medium text-slate-600">Alamat / No. HP</label>
+            <input id="cfgStoreAddr" type="text" placeholder="Desa Sumurgede - 0812xxxx"
+              class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300" />
+          </div>
+          <div>
+            <label class="text-xs font-medium text-slate-600">Catatan Bawah Struk</label>
+            <input id="cfgStoreFooter" type="text" placeholder="Terima kasih sudah belanja!"
+              class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300" />
+          </div>
+          <div>
+            <label class="text-xs font-medium text-slate-600">Lebar Kertas Printer</label>
+            <select id="cfgPaperWidth" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 bg-white">
+              <option value="58mm">58mm (Thermal Kecil / Bluetooth)</option>
+              <option value="80mm">80mm (Thermal Besar / Kasir)</option>
+            </select>
+          </div>
+        </div>
+        <button onclick="saveReceiptSettings()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
+          Simpan Pengaturan Struk
+        </button>
+      </div>
+
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -287,7 +386,6 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <!-- Beban Operasional -->
         <div class="lg:col-span-6 bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-3">
           <h2 class="font-bold text-base">Catat Beban / Pengeluaran Operasional</h2>
           <form onsubmit="addExpense(event)" class="space-y-2.5 text-sm">
@@ -305,7 +403,6 @@
           <div id="expenseList" class="divide-y text-xs max-h-60 overflow-y-auto pt-2"></div>
         </div>
 
-        <!-- Backup Manual JSON -->
         <div class="lg:col-span-6 bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-3">
           <h2 class="font-bold text-base">Backup & Restore File Lokal (.json)</h2>
           <p class="text-xs text-slate-500">
@@ -325,18 +422,44 @@
     </section>
   </main>
 
+  <!-- Area Struk Thermal -->
+  <div id="receiptPrintArea" class="hidden"></div>
+
+  <!-- Area Laporan Laba Rugi Standar (Print Biasa / A4) -->
+  <div id="reportPrintArea" class="hidden"></div>
+
+  <!-- Modal Pratinjau Struk -->
+  <div id="receiptModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-4 space-y-3 shadow-xl">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 class="font-bold text-sm">Pratinjau Struk Thermal</h3>
+        <button onclick="closeReceiptModal()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <div id="receiptPreviewBox" class="bg-slate-50 border rounded-xl p-3 font-mono text-xs overflow-y-auto max-h-80"></div>
+      <div class="flex gap-2">
+        <button onclick="printThermalReceipt()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">
+          🖨️ Cetak Sekarang
+        </button>
+        <button onclick="closeReceiptModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Bottom Navigation (Mobile) -->
   <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 grid grid-cols-4 z-30">
     <button onclick="switchTab('kasir')" data-tab="kasir" class="tab-btn py-2.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50">Kasir</button>
     <button onclick="switchTab('stok')" data-tab="stok" class="tab-btn py-2.5 text-[11px] font-medium text-slate-600">Stok</button>
     <button onclick="switchTab('laporan')" data-tab="laporan" class="tab-btn py-2.5 text-[11px] font-medium text-slate-600">Laporan</button>
-    <button onclick="switchTab('data')" data-tab="data" class="tab-btn py-2.5 text-[11px] font-medium text-slate-600">Sync</button>
+    <button onclick="switchTab('data')" data-tab="data" class="tab-btn py-2.5 text-[11px] font-medium text-slate-600">Struk/Sync</button>
   </nav>
 
   <script>
     const STORAGE_KEY = 'warungku_pos_v2';
     const URL_KEY = 'warungku_gas_url';
     const PENDING_KEY = 'warungku_pending_sync';
+    const CFG_KEY = 'warungku_receipt_cfg';
 
     let state = loadState();
     let cart = [];
@@ -353,6 +476,146 @@
         transactions: [],
         expenses: []
       };
+    }
+
+    function getReceiptCfg() {
+      try {
+        return {
+          storeName: 'WARUNGKU POS',
+          storeAddr: 'Melayani Sepenuh Hati',
+          storeFooter: 'Terima kasih atas kunjungan Anda!',
+          paperWidth: '58mm',
+          ...JSON.parse(localStorage.getItem(CFG_KEY) || '{}')
+        };
+      } catch {
+        return { storeName: 'WARUNGKU POS', storeAddr: '', storeFooter: 'Terima kasih!', paperWidth: '58mm' };
+      }
+    }
+
+    function applyPaperStyle() {
+      const cfg = getReceiptCfg();
+      const w = cfg.paperWidth === '80mm' ? '80mm' : '58mm';
+      const fontSize = cfg.paperWidth === '80mm' ? '12px' : '11px';
+      document.getElementById('headerStoreName').textContent = cfg.storeName || 'WarungKu POS';
+      document.getElementById('dynamicPrintStyle').textContent = `
+        @media print {
+          body:not(.printing-report) @page { size: ${w} auto; margin: 0; }
+          body:not(.printing-report) * { visibility: hidden !important; }
+          body:not(.printing-report) #receiptPrintArea,
+          body:not(.printing-report) #receiptPrintArea * { visibility: visible !important; }
+          body:not(.printing-report) #receiptPrintArea {
+            display: block !important;
+            position: fixed !important;
+            left: 0 !important;
+            top: 0 !important;
+            width: ${w} !important;
+            padding: 3mm 2.5mm !important;
+            margin: 0 !important;
+            background: #fff !important;
+            color: #000 !important;
+            font-family: 'Courier New', Courier, monospace !important;
+            font-size: ${fontSize} !important;
+            line-height: 1.35 !important;
+          }
+        }
+      `;
+    }
+
+    function printThermalReceipt() {
+      document.body.classList.remove('printing-report');
+      window.print();
+    }
+
+    function saveReceiptSettings() {
+      const cfg = {
+        storeName: document.getElementById('cfgStoreName').value.trim() || 'WARUNGKU POS',
+        storeAddr: document.getElementById('cfgStoreAddr').value.trim(),
+        storeFooter: document.getElementById('cfgStoreFooter').value.trim() || 'Terima kasih!',
+        paperWidth: document.getElementById('cfgPaperWidth').value
+      };
+      localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+      applyPaperStyle();
+      alert(`Pengaturan struk (${cfg.paperWidth}) disimpan!`);
+    }
+
+    function buildReceiptHTML(tx) {
+      const cfg = getReceiptCfg();
+      const itemsList = Array.isArray(tx.cartDetail) && tx.cartDetail.length
+        ? tx.cartDetail.map(i => `
+            <div style="margin-bottom:3px;">
+              <div>${i.name}</div>
+              <div style="display:flex;justify-content:space-between;">
+                <span>${i.qty} x ${Number(i.sellPrice).toLocaleString('id-ID')}</span>
+                <span>${Number(i.qty * i.sellPrice).toLocaleString('id-ID')}</span>
+              </div>
+            </div>
+          `).join('')
+        : `<div>${tx.items}</div>`;
+
+      const cashVal = Number(tx.cash || tx.revenue || 0);
+      const changeVal = Math.max(0, cashVal - Number(tx.revenue || 0));
+
+      return `
+        <div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:6px;margin-bottom:6px;">
+          <div style="font-weight:bold;font-size:13px;">${cfg.storeName}</div>
+          ${cfg.storeAddr ? `<div>${cfg.storeAddr}</div>` : ''}
+          <div>${new Date(tx.timestamp).toLocaleString('id-ID')}</div>
+          <div>No: ${tx.id.slice(-6).toUpperCase()}</div>
+        </div>
+        <div style="border-bottom:1px dashed #000;padding-bottom:6px;margin-bottom:6px;">
+          ${itemsList}
+        </div>
+        <div style="border-bottom:1px dashed #000;padding-bottom:6px;margin-bottom:6px;">
+          <div style="display:flex;justify-content:space-between;font-weight:bold;">
+            <span>TOTAL</span>
+            <span>Rp ${Number(tx.revenue).toLocaleString('id-ID')}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span>TUNAI</span>
+            <span>Rp ${cashVal.toLocaleString('id-ID')}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span>KEMBALI</span>
+            <span>Rp ${changeVal.toLocaleString('id-ID')}</span>
+          </div>
+        </div>
+        <div style="text-align:center;">
+          <div>${cfg.storeFooter}</div>
+        </div>
+      `;
+    }
+
+    function openReceipt(tx, autoPrint = false) {
+      const html = buildReceiptHTML(tx);
+      document.getElementById('receiptPrintArea').innerHTML = html;
+      document.getElementById('receiptPreviewBox').innerHTML = html;
+      document.getElementById('receiptModal').classList.remove('hidden');
+      if (autoPrint) {
+        setTimeout(() => printThermalReceipt(), 250);
+      }
+    }
+
+    function closeReceiptModal() {
+      document.getElementById('receiptModal').classList.add('hidden');
+    }
+
+    function reprintTx(txId) {
+      const tx = state.transactions.find(t => t.id === txId);
+      if (tx) openReceipt(tx, false);
+    }
+
+    function testPrintReceipt() {
+      openReceipt({
+        id: 'tx_TEST01',
+        timestamp: new Date().toISOString(),
+        items: 'Contoh Barang (2)',
+        cartDetail: [
+          { name: 'Indomie Goreng', qty: 2, sellPrice: 3500 },
+          { name: 'Aqua Botol 600ml', qty: 1, sellPrice: 3500 }
+        ],
+        revenue: 10500,
+        cash: 15000
+      }, false);
     }
 
     function loadState() {
@@ -382,15 +645,11 @@
       const hasUrl = Boolean(getGasUrl());
 
       if (!navigator.onLine) {
-        el.textContent = pending
-          ? '○ Offline — Perubahan disimpan di antrean lokal'
-          : '○ Mode Offline — Siap digunakan';
+        el.textContent = pending ? '○ Offline — Antrean tersimpan lokal' : '○ Mode Offline — Siap digunakan';
       } else if (!hasUrl) {
-        el.textContent = '● Online — Penyimpanan Lokal (Atur URL Sync di tab Sync)';
+        el.textContent = '● Online — Penyimpanan Lokal';
       } else {
-        el.textContent = pending
-          ? '● Online — Ada data menunggu sinkronisasi...'
-          : '● Online & Tersinkron dengan Google Sheets';
+        el.textContent = pending ? '● Online — Menyinkronkan...' : '● Online & Tersinkron ke Sheets';
       }
 
       const badge = document.getElementById('syncBadge');
@@ -404,13 +663,10 @@
 
     window.addEventListener('online', () => {
       updateNetworkBadge();
-      if (localStorage.getItem(PENDING_KEY) === '1' && getGasUrl()) {
-        pushToCloud(true);
-      }
+      if (localStorage.getItem(PENDING_KEY) === '1' && getGasUrl()) pushToCloud(true);
     });
     window.addEventListener('offline', updateNetworkBadge);
 
-    // --- CLOUD SYNC ENGINE ---
     function saveGasUrl() {
       const url = document.getElementById('gasUrlInput').value.trim();
       localStorage.setItem(URL_KEY, url);
@@ -421,17 +677,15 @@
     async function pushToCloud(silent = false) {
       const url = getGasUrl();
       if (!url) {
-        if (!silent) alert('Masukkan dulu URL Web App Google Apps Script di tab Sync & Data.');
+        if (!silent) alert('Masukkan dulu URL Web App Google Apps Script di tab Struk, Sync & Data.');
         return;
       }
       if (!navigator.onLine) {
         if (!silent) alert('Sedang offline. Data akan otomatis terkirim saat internet tersambung.');
         return;
       }
-
       const icon = document.getElementById('syncIcon');
       if (icon) icon.textContent = '⏳';
-
       try {
         const res = await fetch(url, {
           method: 'POST',
@@ -441,13 +695,12 @@
         const json = await res.json();
         if (json.status === 'ok') {
           localStorage.removeItem(PENDING_KEY);
-          const nowStr = new Date().toLocaleString('id-ID');
-          document.getElementById('lastSyncInfo').textContent = `Terakhir sinkron (Push): ${nowStr}`;
+          document.getElementById('lastSyncInfo').textContent = `Terakhir sinkron (Push): ${new Date().toLocaleString('id-ID')}`;
           updateNetworkBadge();
           if (!silent) alert('Berhasil mengirim semua data ke Google Sheets!');
         }
-      } catch (err) {
-        if (!silent) alert('Gagal menghubungi Google Sheets. Periksa URL Web App dan izin akses "Anyone".');
+      } catch {
+        if (!silent) alert('Gagal menghubungi Google Sheets. Periksa URL Web App.');
       } finally {
         if (icon) icon.textContent = '🔄';
       }
@@ -460,13 +713,11 @@
         return;
       }
       if (!navigator.onLine) {
-        if (!silent) alert('Tidak ada koneksi internet untuk mengambil data.');
+        if (!silent) alert('Tidak ada koneksi internet.');
         return;
       }
-
       const icon = document.getElementById('syncIcon');
       if (icon) icon.textContent = '⏳';
-
       try {
         const res = await fetch(url);
         const json = await res.json();
@@ -486,7 +737,7 @@
           document.getElementById('lastSyncInfo').textContent = `Terakhir sinkron (Pull): ${new Date().toLocaleString('id-ID')}`;
           if (!silent) alert('Data terbaru berhasil diambil dari Google Sheets!');
         }
-      } catch (err) {
+      } catch {
         if (!silent) alert('Gagal mengambil data dari Google Sheets.');
       } finally {
         if (icon) icon.textContent = '🔄';
@@ -494,11 +745,8 @@
     }
 
     async function syncNow() {
-      if (localStorage.getItem(PENDING_KEY) === '1') {
-        await pushToCloud(false);
-      } else {
-        await pullFromCloud(false);
-      }
+      if (localStorage.getItem(PENDING_KEY) === '1') await pushToCloud(false);
+      else await pullFromCloud(false);
     }
 
     function switchTab(tab) {
@@ -515,6 +763,11 @@
       if (tab === 'stok') renderStockTable();
       if (tab === 'laporan') renderReport();
       if (tab === 'data') {
+        const cfg = getReceiptCfg();
+        document.getElementById('cfgStoreName').value = cfg.storeName;
+        document.getElementById('cfgStoreAddr').value = cfg.storeAddr;
+        document.getElementById('cfgStoreFooter').value = cfg.storeFooter;
+        document.getElementById('cfgPaperWidth').value = cfg.paperWidth;
         document.getElementById('gasUrlInput').value = getGasUrl();
         renderExpenses();
       }
@@ -524,7 +777,7 @@
       }
     }
 
-    // --- SCANNER EKSTERNAL & PENCARIAN ---
+    // --- SCANNER EKSTERNAL & KAMERA ---
     const scanInput = document.getElementById('scanInput');
     scanInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
@@ -554,7 +807,6 @@
       }
     }
 
-    // --- KAMERA BARCODE HP ---
     async function toggleCamera() {
       const box = document.getElementById('cameraBox');
       const btn = document.getElementById('btnCamera');
@@ -685,11 +937,12 @@
       el.className = diff < 0 && cash > 0 ? 'text-rose-600 font-bold' : 'text-emerald-700 font-bold';
     }
 
-    function checkout() {
+    function checkout(withPrint = false) {
       if (!cart.length) return alert('Keranjang masih kosong.');
       const revenue = cart.reduce((s, i) => s + i.sellPrice * i.qty, 0);
       const cogs = cart.reduce((s, i) => s + i.buyPrice * i.qty, 0);
       const profit = revenue - cogs;
+      const cash = Number(document.getElementById('cashInput').value || revenue);
 
       cart.forEach(item => {
         const prod = state.products.find(p => p.id === item.id);
@@ -699,19 +952,27 @@
         }
       });
 
-      state.transactions.unshift({
+      const txRecord = {
         id: 'tx_' + Date.now(),
         timestamp: new Date().toISOString(),
         items: cart.map(i => `${i.name} (${i.qty})`).join(', '),
+        cartDetail: cart.map(i => ({ name: i.name, qty: i.qty, sellPrice: i.sellPrice })),
         revenue,
         cogs,
-        profit
-      });
+        profit,
+        cash
+      };
 
+      state.transactions.unshift(txRecord);
       saveState(true);
       clearCart();
       renderQuickCatalog();
-      alert(`Transaksi berhasil! Total: ${fmtRp(revenue)} | Untung: ${fmtRp(profit)}`);
+
+      if (withPrint) {
+        openReceipt(txRecord, true);
+      } else {
+        alert(`Transaksi tersimpan! Total: ${fmtRp(revenue)} | Untung: ${fmtRp(profit)}`);
+      }
     }
 
     // --- STOK & HARGA ---
@@ -821,6 +1082,15 @@
       renderReport();
     }
 
+    function getReportPeriodLabel() {
+      if (reportMode === 'daily') return `Harian (${new Date().toLocaleDateString('id-ID')})`;
+      if (reportMode === 'weekly') return 'Mingguan (7 Hari Terakhir)';
+      if (reportMode === 'monthly') return `Bulanan (${new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })})`;
+      const f = document.getElementById('dateFrom').value || '-';
+      const t = document.getElementById('dateTo').value || '-';
+      return `Berkala Kustom (${f} s.d. ${t})`;
+    }
+
     function getFilteredRecords() {
       const now = new Date();
       let start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -872,9 +1142,122 @@
               <td class="p-2.5 font-semibold">${fmtRp(t.revenue)}</td>
               <td class="p-2.5 text-slate-600">${fmtRp(t.cogs)}</td>
               <td class="p-2.5 font-bold text-emerald-700">${fmtRp(t.profit)}</td>
+              <td class="p-2.5 text-right">
+                <button onclick="reprintTx('${t.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold">🖨️</button>
+              </td>
             </tr>
           `).join('')
-        : '<tr><td colspan="5" class="p-6 text-center text-slate-400">Tidak ada transaksi pada periode ini.</td></tr>';
+        : '<tr><td colspan="6" class="p-6 text-center text-slate-400">Tidak ada transaksi pada periode ini.</td></tr>';
+    }
+
+    function printStandardReport() {
+      const cfg = getReceiptCfg();
+      const { txs, exps } = getFilteredRecords();
+      const revenue = txs.reduce((s, t) => s + t.revenue, 0);
+      const cogs = txs.reduce((s, t) => s + t.cogs, 0);
+      const grossProfit = revenue - cogs;
+      const expenseTotal = exps.reduce((s, e) => s + e.amount, 0);
+      const netProfit = grossProfit - expenseTotal;
+      const periodLabel = getReportPeriodLabel();
+
+      const txRowsHtml = txs.length
+        ? txs.map(t => `
+            <tr>
+              <td style="border:1px solid #cbd5e1;padding:6px 8px;font-size:12px;">${new Date(t.timestamp).toLocaleString('id-ID')}</td>
+              <td style="border:1px solid #cbd5e1;padding:6px 8px;font-size:12px;">${t.items}</td>
+              <td style="border:1px solid #cbd5e1;padding:6px 8px;font-size:12px;text-align:right;">${fmtRp(t.revenue)}</td>
+              <td style="border:1px solid #cbd5e1;padding:6px 8px;font-size:12px;text-align:right;">${fmtRp(t.cogs)}</td>
+              <td style="border:1px solid #cbd5e1;padding:6px 8px;font-size:12px;text-align:right;font-weight:600;">${fmtRp(t.profit)}</td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="5" style="border:1px solid #cbd5e1;padding:12px;text-align:center;color:#64748b;font-size:12px;">Tidak ada transaksi pada periode ini.</td></tr>';
+
+      const expRowsHtml = exps.length
+        ? exps.map(e => `
+            <tr>
+              <td style="border:1px solid #cbd5e1;padding:6px 8px;font-size:12px;">${new Date(e.timestamp).toLocaleString('id-ID')}</td>
+              <td style="border:1px solid #cbd5e1;padding:6px 8px;font-size:12px;">${e.title}</td>
+              <td style="border:1px solid #cbd5e1;padding:6px 8px;font-size:12px;text-align:right;">${fmtRp(e.amount)}</td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="3" style="border:1px solid #cbd5e1;padding:10px;text-align:center;color:#64748b;font-size:12px;">Tidak ada beban operasional pada periode ini.</td></tr>';
+
+      document.getElementById('reportPrintArea').innerHTML = `
+        <div style="border-bottom:2px solid #0f172a;padding-bottom:10px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:flex-end;">
+          <div>
+            <div style="font-size:18px;font-weight:700;">${cfg.storeName || 'WARUNGKU POS'}</div>
+            <div style="font-size:12px;color:#475569;">${cfg.storeAddr || ''}</div>
+            <div style="font-size:14px;font-weight:700;margin-top:6px;">LAPORAN LABA RUGI</div>
+          </div>
+          <div style="text-align:right;font-size:12px;color:#334155;">
+            <div><strong>Periode:</strong> ${periodLabel}</div>
+            <div><strong>Dicetak:</strong> ${new Date().toLocaleString('id-ID')}</div>
+          </div>
+        </div>
+
+        <table style="width:100%;border-collapse:collapse;margin-bottom:16px;">
+          <thead>
+            <tr style="background:#f1f5f9;">
+              <th style="border:1px solid #cbd5e1;padding:7px 10px;text-align:left;font-size:12px;">Komponen Laporan Laba Rugi</th>
+              <th style="border:1px solid #cbd5e1;padding:7px 10px;text-align:right;font-size:12px;">Nominal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="border:1px solid #cbd5e1;padding:7px 10px;font-size:13px;">Omzet Penjualan</td>
+              <td style="border:1px solid #cbd5e1;padding:7px 10px;font-size:13px;text-align:right;font-weight:600;">${fmtRp(revenue)}</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #cbd5e1;padding:7px 10px;font-size:13px;">Modal Barang Terjual (HPP)</td>
+              <td style="border:1px solid #cbd5e1;padding:7px 10px;font-size:13px;text-align:right;">${fmtRp(cogs)}</td>
+            </tr>
+            <tr style="background:#f0fdf4;">
+              <td style="border:1px solid #cbd5e1;padding:7px 10px;font-size:13px;font-weight:700;">Laba Kotor (Omzet - HPP)</td>
+              <td style="border:1px solid #cbd5e1;padding:7px 10px;font-size:13px;text-align:right;font-weight:700;">${fmtRp(grossProfit)}</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #cbd5e1;padding:7px 10px;font-size:13px;">Beban / Pengeluaran Operasional</td>
+              <td style="border:1px solid #cbd5e1;padding:7px 10px;font-size:13px;text-align:right;">${fmtRp(expenseTotal)}</td>
+            </tr>
+            <tr style="background:#ecfdf5;">
+              <td style="border:1px solid #cbd5e1;padding:8px 10px;font-size:14px;font-weight:700;">LABA RUGI BERSIH (Laba Kotor - Beban)</td>
+              <td style="border:1px solid #cbd5e1;padding:8px 10px;font-size:14px;text-align:right;font-weight:700;">${fmtRp(netProfit)}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div style="font-size:13px;font-weight:700;margin-bottom:6px;">Rincian Transaksi Penjualan</div>
+        <table style="width:100%;border-collapse:collapse;margin-bottom:16px;">
+          <thead>
+            <tr style="background:#f8fafc;">
+              <th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:left;font-size:12px;">Waktu</th>
+              <th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:left;font-size:12px;">Item Terjual</th>
+              <th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:right;font-size:12px;">Penjualan</th>
+              <th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:right;font-size:12px;">Modal</th>
+              <th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:right;font-size:12px;">Untung</th>
+            </tr>
+          </thead>
+          <tbody>${txRowsHtml}</tbody>
+        </table>
+
+        <div style="font-size:13px;font-weight:700;margin-bottom:6px;">Rincian Beban Operasional</div>
+        <table style="width:100%;border-collapse:collapse;">
+          <thead>
+            <tr style="background:#f8fafc;">
+              <th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:left;font-size:12px;">Waktu</th>
+              <th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:left;font-size:12px;">Keterangan Beban</th>
+              <th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:right;font-size:12px;">Nominal</th>
+            </tr>
+          </thead>
+          <tbody>${expRowsHtml}</tbody>
+        </table>
+      `;
+
+      document.body.classList.add('printing-report');
+      window.print();
+      setTimeout(() => {
+        document.body.classList.remove('printing-report');
+      }, 500);
     }
 
     function exportReportCSV() {
@@ -951,6 +1334,7 @@
     }
 
     // Init
+    applyPaperStyle();
     updateNetworkBadge();
     renderQuickCatalog();
     renderCart();
