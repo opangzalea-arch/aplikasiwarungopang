@@ -197,20 +197,15 @@
 
     <!-- ==================== TAB 2: STOK & HARGA ==================== -->
     <section id="view-stok" class="tab-view hidden space-y-4">
-      <!-- Bar Keamanan PIN Stok -->
+      <!-- Bar Keamanan PIN (Selalu Aktif Tiap Kategori / Aksi) -->
       <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/70 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex items-center gap-2">
-          <span class="px-2.5 py-1 rounded-lg bg-slate-100 font-semibold text-slate-700">🔒 Keamanan PIN Aktif</span>
-          <span id="pinSessionStatus" class="text-slate-500">PIN diminta saat ubah stok, sync, atau backup</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 font-semibold text-slate-700">🔒 PIN Aktif Tiap Kategori</span>
+          <span class="text-slate-500">Ganti PIN wajib online & tersimpan ke Google Sheets</span>
         </div>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="changePinCode()" class="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-semibold hover:bg-amber-100">
-            🔑 Ganti PIN
-          </button>
-          <button type="button" onclick="lockPinSession()" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-semibold hover:bg-slate-200">
-            Kunci Sesi
-          </button>
-        </div>
+        <button type="button" onclick="changePinOnline()" class="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-semibold hover:bg-amber-100">
+          🌐 Ganti PIN (Online)
+        </button>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -421,9 +416,14 @@
             <h2 class="font-bold text-base">Profil Warung & Pengaturan Printer</h2>
             <p class="text-xs text-slate-500">Atur identitas warung yang tampil di aplikasi, struk thermal, dan laporan laba rugi.</p>
           </div>
-          <button onclick="testPrintReceipt()" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold">
-            🖨️ Tes Cetak Struk
-          </button>
+          <div class="flex gap-2">
+            <button onclick="changePinOnline()" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold">
+              🌐 Ganti PIN (Online)
+            </button>
+            <button onclick="testPrintReceipt()" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold">
+              🖨️ Tes Cetak Struk
+            </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs sm:text-sm">
@@ -465,12 +465,12 @@
         </button>
       </div>
 
-      <!-- Sinkronisasi Google Sheets (Terkunci PIN) -->
+      <!-- Sinkronisasi Google Sheets (Terkunci PIN Tiap Aksi) -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="font-bold text-base">Sinkronisasi Cloud (Google Sheets) 🔒</h2>
-            <p class="text-xs text-slate-500">Akses Push, Pull, dan Sync dilindungi PIN keamanan.</p>
+            <p class="text-xs text-slate-500">Akses Push, Pull, dan Sync dilindungi PIN setiap kali dijalankan.</p>
           </div>
           <span id="syncBadge" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-medium">Belum terhubung</span>
         </div>
@@ -512,11 +512,11 @@
           <div id="expenseList" class="divide-y text-xs max-h-60 overflow-y-auto pt-2"></div>
         </div>
 
-        <!-- Backup & Restore File Lokal (.json) (Terkunci PIN) -->
+        <!-- Backup & Restore File Lokal (.json) (Terkunci PIN Tiap Aksi) -->
         <div class="lg:col-span-6 bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-3">
           <h2 class="font-bold text-base">Unduh & Upload Backup Data (.json) 🔒</h2>
           <p class="text-xs text-slate-500">
-            Unduh atau upload/restore file cadangan <strong>.json</strong> dilindungi PIN keamanan.
+            Unduh atau upload/restore file cadangan <strong>.json</strong> dilindungi PIN setiap kali aksi dijalankan.
           </p>
           <div class="flex flex-wrap gap-2 pt-1">
             <button onclick="exportBackupJSON()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
@@ -567,11 +567,11 @@
   </nav>
 
   <script>
-    const STORAGE_KEY = 'warungku_pos_v3';
+    const STORAGE_KEY = 'warungku_pos_v4';
     const URL_KEY = 'warungku_gas_url';
     const PENDING_KEY = 'warungku_pending_sync';
     const CFG_KEY = 'warungku_receipt_cfg';
-    const PIN_KEY = 'warungku_security_pin';
+    const PIN_KEY = 'warungku_online_pin';
 
     let state = loadState();
     let cart = [];
@@ -579,54 +579,68 @@
     let reportMode = 'daily';
     let html5QrCode = null;
     let cameraActive = false;
-    let pinUnlockedSession = false;
 
-    // --- KEAMANAN PIN (STOK, SINKRONISASI, UNDUH & UPLOAD BACKUP) ---
+    // --- KEAMANAN PIN: SELALU AKTIF TIAP KATEGORI/AKSI & GANTI PIN WAJIB ONLINE ---
     function getSecurityPin() {
-      return localStorage.getItem(PIN_KEY) || '1234';
+      return String(localStorage.getItem(PIN_KEY) || '1234');
     }
 
-    function changePinCode() {
-      const current = prompt('Masukkan PIN saat ini (bawaan: 1234):');
-      if (current === null) return;
-      if (current !== getSecurityPin()) {
-        return alert('PIN saat ini salah!');
-      }
-      const nextPin = prompt('Masukkan PIN baru (minimal 4 karakter):');
-      if (!nextPin || nextPin.trim().length < 4) {
-        return alert('PIN baru minimal 4 karakter.');
-      }
-      localStorage.setItem(PIN_KEY, nextPin.trim());
-      pinUnlockedSession = false;
-      updatePinStatusLabel();
-      alert('PIN keamanan berhasil diganti!');
+    function setLocalSecurityPin(pin) {
+      localStorage.setItem(PIN_KEY, String(pin).trim());
     }
 
-    function lockPinSession() {
-      pinUnlockedSession = false;
-      updatePinStatusLabel();
-      alert('Sesi PIN dikunci kembali.');
-    }
-
-    function updatePinStatusLabel() {
-      const el = document.getElementById('pinSessionStatus');
-      if (!el) return;
-      el.textContent = pinUnlockedSession
-        ? 'PIN terbuka untuk sesi ini (klik "Kunci Sesi" untuk mengunci lagi)'
-        : 'PIN diminta saat ubah stok, sync, atau backup';
-    }
-
-    function requirePin(strictEachTime = false) {
-      if (!strictEachTime && pinUnlockedSession) return true;
-      const entered = prompt('Masukkan PIN Keamanan:');
+    // Selalu minta PIN setiap kali kategori/aksi dijalankan (tidak ada memori sesi lintas kategori)
+    function verifyPinForCategory(categoryLabel = 'aksi ini') {
+      const entered = prompt(`Masukkan PIN Keamanan untuk ${categoryLabel}:`);
       if (entered === null) return false;
       if (entered === getSecurityPin()) {
-        pinUnlockedSession = true;
-        updatePinStatusLabel();
         return true;
       }
       alert('PIN salah! Aksi dibatalkan.');
       return false;
+    }
+
+    async function changePinOnline() {
+      if (!navigator.onLine) {
+        return alert('Anda sedang offline! Mengubah PIN harus dalam kondisi online agar tersimpan ke Google Sheets.');
+      }
+      const url = getGasUrl();
+      if (!url) {
+        return alert('URL Google Sheets belum diatur! Mengubah PIN online membutuhkan koneksi ke Web App Google Sheets.');
+      }
+
+      const currentPin = prompt('Masukkan PIN saat ini:');
+      if (currentPin === null) return;
+      if (currentPin !== getSecurityPin()) {
+        return alert('PIN saat ini salah!');
+      }
+
+      const nextPin = prompt('Masukkan PIN baru (minimal 4 karakter):');
+      if (!nextPin || nextPin.trim().length < 4) {
+        return alert('PIN baru minimal 4 karakter.');
+      }
+
+      const cleanNewPin = nextPin.trim();
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'updatePin',
+            currentPin: currentPin,
+            newPin: cleanNewPin
+          })
+        });
+        const json = await res.json();
+        if (json.status === 'ok') {
+          setLocalSecurityPin(cleanNewPin);
+          alert('PIN berhasil diubah dan disimpan secara online ke Google Sheets! Perangkat lain akan otomatis memakai PIN baru saat online/sync.');
+        } else {
+          alert(json.message || 'Gagal menyimpan PIN baru ke Google Sheets.');
+        }
+      } catch {
+        alert('Anda sedang offline atau gagal terhubung ke Google Sheets. Mengubah PIN harus online.');
+      }
     }
 
     function defaultData() {
@@ -796,7 +810,7 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('warungku_pos_v2');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('warungku_pos_v3') || localStorage.getItem('warungku_pos_v2');
         return raw ? { ...defaultData(), ...JSON.parse(raw) } : defaultData();
       } catch {
         return defaultData();
@@ -807,7 +821,7 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       localStorage.setItem(PENDING_KEY, '1');
       updateNetworkBadge();
-      if (autoPush && navigator.onLine && getGasUrl()) pushToCloud(true);
+      if (autoPush && navigator.onLine && getGasUrl()) pushToCloud(true, true);
     }
 
     const fmtRp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
@@ -835,22 +849,28 @@
       }
     }
 
-    window.addEventListener('online', () => {
+    // Saat online kembali: ambil PIN terbaru dari cloud & kirim antrean tertunda
+    window.addEventListener('online', async () => {
       updateNetworkBadge();
-      if (localStorage.getItem(PENDING_KEY) === '1' && getGasUrl()) pushToCloud(true);
+      if (getGasUrl()) {
+        await pullFromCloud(true, true);
+        if (localStorage.getItem(PENDING_KEY) === '1') {
+          await pushToCloud(true, true);
+        }
+      }
     });
     window.addEventListener('offline', updateNetworkBadge);
 
     function saveGasUrl() {
-      if (!requirePin(false)) return;
+      if (!verifyPinForCategory('pengaturan URL sinkronisasi')) return;
       const url = document.getElementById('gasUrlInput').value.trim();
       localStorage.setItem(URL_KEY, url);
       updateNetworkBadge();
       alert(url ? 'URL Google Sheets disimpan!' : 'URL dihapus.');
     }
 
-    async function pushToCloud(silent = false) {
-      if (!silent && !requirePin(false)) return;
+    async function pushToCloud(silent = false, skipPin = false) {
+      if (!skipPin && !verifyPinForCategory('sinkronisasi Push ke Google Sheets')) return;
       const url = getGasUrl();
       if (!url) {
         if (!silent) alert('Masukkan dulu URL Web App Google Apps Script di tab Profil & Sync.');
@@ -866,7 +886,7 @@
         const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(state)
+          body: JSON.stringify({ ...state, securityPin: getSecurityPin() })
         });
         const json = await res.json();
         if (json.status === 'ok') {
@@ -882,8 +902,8 @@
       }
     }
 
-    async function pullFromCloud(silent = false) {
-      if (!silent && !requirePin(false)) return;
+    async function pullFromCloud(silent = false, skipPin = false) {
+      if (!skipPin && !verifyPinForCategory('sinkronisasi Pull dari Google Sheets')) return;
       const url = getGasUrl();
       if (!url) {
         if (!silent) alert('Masukkan dulu URL Web App Google Apps Script.');
@@ -899,6 +919,9 @@
         const res = await fetch(url);
         const json = await res.json();
         if (json.status === 'ok' && json.data) {
+          if (json.data.securityPin) {
+            setLocalSecurityPin(json.data.securityPin);
+          }
           state = {
             products: json.data.products || [],
             transactions: json.data.transactions || [],
@@ -915,7 +938,7 @@
           renderExpenses();
           updateNetworkBadge();
           document.getElementById('lastSyncInfo').textContent = `Terakhir sinkron (Pull): ${new Date().toLocaleString('id-ID')}`;
-          if (!silent) alert('Data terbaru berhasil diambil dari Google Sheets!');
+          if (!silent) alert('Data & PIN terbaru berhasil diambil dari Google Sheets!');
         }
       } catch {
         if (!silent) alert('Gagal mengambil data dari Google Sheets.');
@@ -925,9 +948,17 @@
     }
 
     async function syncNow() {
-      if (!requirePin(false)) return;
-      if (localStorage.getItem(PENDING_KEY) === '1') await pushToCloud(true);
-      else await pullFromCloud(true);
+      if (!verifyPinForCategory('sinkronisasi data')) return;
+      if (navigator.onLine && getGasUrl()) {
+        await pullFromCloud(true, true);
+        if (localStorage.getItem(PENDING_KEY) === '1') {
+          await pushToCloud(false, true);
+        } else {
+          alert('Sinkronisasi selesai! Data & PIN terbaru sudah diperbarui.');
+        }
+      } else {
+        alert('Anda sedang offline atau URL Google Sheets belum diatur.');
+      }
     }
 
     function switchTab(tab) {
@@ -941,10 +972,7 @@
           : `tab-btn py-2.5 text-[10px] font-semibold ${active ? 'text-emerald-700 bg-emerald-50' : 'text-slate-600'}`;
       });
 
-      if (tab === 'stok') {
-        updatePinStatusLabel();
-        renderStockTable();
-      }
+      if (tab === 'stok') renderStockTable();
       if (tab === 'hutang') renderHutangPiutang();
       if (tab === 'laporan') renderReport();
       if (tab === 'data') {
@@ -1354,14 +1382,14 @@
         : '<p class="text-xs text-slate-400 text-center py-6">Belum ada catatan hutang barang titipan.</p>';
     }
 
-    // --- STOK & HARGA (TERKUNCI PIN) ---
+    // --- STOK & HARGA (PIN AKTIF TIAP AKSI) ---
     function genBarcode() {
       document.getElementById('prodBarcode').value = '899' + Math.floor(100000000 + Math.random() * 900000000);
     }
 
     function saveProduct(e) {
       e.preventDefault();
-      if (!requirePin(false)) return;
+      if (!verifyPinForCategory('simpan/ubah data barang')) return;
       const editId = document.getElementById('editProdId').value;
       const barcode = document.getElementById('prodBarcode').value.trim();
       const name = document.getElementById('prodName').value.trim();
@@ -1384,7 +1412,7 @@
     }
 
     function editProduct(id) {
-      if (!requirePin(false)) return;
+      if (!verifyPinForCategory('edit data barang')) return;
       const p = state.products.find(x => x.id === id);
       if (!p) return;
       document.getElementById('editProdId').value = p.id;
@@ -1407,7 +1435,7 @@
     }
 
     function adjustStock(id, delta) {
-      if (!requirePin(false)) return;
+      if (!verifyPinForCategory('ubah jumlah stok')) return;
       const p = state.products.find(x => x.id === id);
       if (!p) return;
       const next = p.stock + delta;
@@ -1420,7 +1448,7 @@
     }
 
     function deleteProduct(id) {
-      if (!requirePin(true)) return;
+      if (!verifyPinForCategory('hapus barang')) return;
       if (!confirm('Hapus barang ini?')) return;
       state.products = state.products.filter(x => x.id !== id);
       saveState(true);
@@ -1679,7 +1707,7 @@
       URL.revokeObjectURL(url);
     }
 
-    // --- BEBAN & BACKUP (UNDUH & UPLOAD TERKUNCI PIN) ---
+    // --- BEBAN & BACKUP (UNDUH & UPLOAD PIN AKTIF TIAP AKSI) ---
     function addExpense(e) {
       e.preventDefault();
       const title = document.getElementById('expTitle').value.trim();
@@ -1706,7 +1734,7 @@
     }
 
     function exportBackupJSON() {
-      if (!requirePin(false)) return;
+      if (!verifyPinForCategory('unduh backup data (.json)')) return;
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1717,12 +1745,12 @@
     }
 
     function triggerImportBackup() {
-      if (!requirePin(false)) return;
+      if (!verifyPinForCategory('upload / restore backup data (.json)')) return;
       document.getElementById('backupFileInput').click();
     }
 
     function importBackupJSON(e) {
-      if (!requirePin(false)) {
+      if (!verifyPinForCategory('konfirmasi restore backup data (.json)')) {
         e.target.value = '';
         return;
       }
@@ -1750,12 +1778,16 @@
       reader.readAsText(file);
     }
 
-    // Init
-    applyPaperStyle();
-    updatePinStatusLabel();
-    updateNetworkBadge();
-    renderQuickCatalog();
-    renderCart();
+    // Init saat buka aplikasi: jika online & URL Sheets sudah ada, tarik PIN & data terbaru
+    (async function initApp() {
+      applyPaperStyle();
+      updateNetworkBadge();
+      renderQuickCatalog();
+      renderCart();
+      if (navigator.onLine && getGasUrl()) {
+        await pullFromCloud(true, true);
+      }
+    })();
   </script>
 </body>
 </html>
