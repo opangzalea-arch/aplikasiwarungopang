@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kasir Warung — Profil, Stok, Hutang/Piutang & Sync</title>
+  <title>Kasir Warung — Profil, Stok, Hutang/Piutang, Sync & Cetak</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
   <style id="dynamicPrintStyle">
@@ -69,7 +69,7 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <button onclick="syncNow()" id="btnQuickSync" title="Sinkronisasi dengan Google Sheets"
+        <button onclick="syncNow()" id="btnQuickSync" title="Sinkronisasi dengan Google Sheets (Memerlukan PIN)"
           class="px-3 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-xs font-semibold flex items-center gap-1.5 border border-emerald-500/40">
           <span id="syncIcon">🔄</span>
           <span class="hidden sm:inline">Sync</span>
@@ -144,7 +144,6 @@
               <span id="cartProfit" class="font-semibold text-emerald-600">Rp 0</span>
             </div>
 
-            <!-- Pilihan Pembayaran: Tunai atau Kasbon (Piutang) -->
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">Metode Pembayaran</label>
               <div class="grid grid-cols-2 gap-1.5">
@@ -159,7 +158,6 @@
               </div>
             </div>
 
-            <!-- Form Kasbon Pelanggan -->
             <div id="kasbonFields" class="hidden space-y-2 bg-amber-50/70 border border-amber-200 p-2.5 rounded-xl">
               <div>
                 <label class="block text-[11px] font-semibold text-amber-900">Nama Pelanggan (Wajib)</label>
@@ -199,6 +197,22 @@
 
     <!-- ==================== TAB 2: STOK & HARGA ==================== -->
     <section id="view-stok" class="tab-view hidden space-y-4">
+      <!-- Bar Keamanan PIN Stok -->
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/70 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 font-semibold text-slate-700">🔒 Keamanan PIN Aktif</span>
+          <span id="pinSessionStatus" class="text-slate-500">PIN diminta saat ubah stok, sync, atau backup</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="changePinCode()" class="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-semibold hover:bg-amber-100">
+            🔑 Ganti PIN
+          </button>
+          <button type="button" onclick="lockPinSession()" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-semibold hover:bg-slate-200">
+            Kunci Sesi
+          </button>
+        </div>
+      </div>
+
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div class="lg:col-span-4 bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 h-fit">
           <h2 id="productFormTitle" class="font-bold text-base mb-3">Tambah / Edit Barang</h2>
@@ -269,7 +283,6 @@
 
     <!-- ==================== TAB 3: HUTANG TOKO & PIUTANG PELANGGAN ==================== -->
     <section id="view-hutang" class="tab-view hidden space-y-4">
-      <!-- Ringkasan Saldo Hutang & Piutang -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-200 flex items-center justify-between">
           <div>
@@ -288,13 +301,10 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <!-- Kolom Kiri: Piutang Pelanggan (Kasbon) -->
         <div class="lg:col-span-6 bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-3">
-          <div class="flex items-center justify-between border-b pb-2">
-            <div>
-              <h2 class="font-bold text-base text-amber-900">Piutang Pelanggan (Kasbon)</h2>
-              <p class="text-[11px] text-slate-500">Otomatis masuk dari Kasir mode Piutang, atau tambah manual di bawah.</p>
-            </div>
+          <div class="border-b pb-2">
+            <h2 class="font-bold text-base text-amber-900">Piutang Pelanggan (Kasbon)</h2>
+            <p class="text-[11px] text-slate-500">Otomatis masuk dari Kasir mode Piutang, atau tambah manual di bawah.</p>
           </div>
 
           <form onsubmit="addManualReceivable(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2 text-xs bg-slate-50 p-2.5 rounded-xl">
@@ -309,13 +319,10 @@
           <div id="receivableList" class="space-y-2.5 max-h-[420px] overflow-y-auto"></div>
         </div>
 
-        <!-- Kolom Kanan: Hutang Toko (Barang Titipan) -->
         <div class="lg:col-span-6 bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-3">
-          <div class="flex items-center justify-between border-b pb-2">
-            <div>
-              <h2 class="font-bold text-base text-rose-900">Hutang Toko (Barang Titipan)</h2>
-              <p class="text-[11px] text-slate-500">Catat barang titipan dari sales/penitip yang harus disetor setelah laku.</p>
-            </div>
+          <div class="border-b pb-2">
+            <h2 class="font-bold text-base text-rose-900">Hutang Toko (Barang Titipan)</h2>
+            <p class="text-[11px] text-slate-500">Catat barang titipan dari sales/penitip yang harus disetor setelah laku.</p>
           </div>
 
           <form onsubmit="addPayable(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2 text-xs bg-slate-50 p-2.5 rounded-xl">
@@ -458,12 +465,12 @@
         </button>
       </div>
 
-      <!-- Sinkronisasi Google Sheets -->
+      <!-- Sinkronisasi Google Sheets (Terkunci PIN) -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="font-bold text-base">Sinkronisasi Cloud (Google Sheets)</h2>
-            <p class="text-xs text-slate-500">Tempel URL Web App Google Apps Script agar data otomatis tersinkron lintas HP & laptop.</p>
+            <h2 class="font-bold text-base">Sinkronisasi Cloud (Google Sheets) 🔒</h2>
+            <p class="text-xs text-slate-500">Akses Push, Pull, dan Sync dilindungi PIN keamanan.</p>
           </div>
           <span id="syncBadge" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-medium">Belum terhubung</span>
         </div>
@@ -505,19 +512,20 @@
           <div id="expenseList" class="divide-y text-xs max-h-60 overflow-y-auto pt-2"></div>
         </div>
 
+        <!-- Backup & Restore File Lokal (.json) (Terkunci PIN) -->
         <div class="lg:col-span-6 bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-3">
-          <h2 class="font-bold text-base">Backup & Restore File Lokal (.json)</h2>
+          <h2 class="font-bold text-base">Unduh & Upload Backup Data (.json) 🔒</h2>
           <p class="text-xs text-slate-500">
-            Cadangan tambahan jika ingin menyimpan salinan file langsung ke memori HP atau laptop tanpa internet.
+            Unduh atau upload/restore file cadangan <strong>.json</strong> dilindungi PIN keamanan.
           </p>
           <div class="flex flex-wrap gap-2 pt-1">
             <button onclick="exportBackupJSON()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
-              💾 Download Backup (.json)
+              💾 Unduh Backup (.json)
             </button>
-            <label class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer">
-              📂 Restore Backup (.json)
-              <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
-            </label>
+            <button type="button" onclick="triggerImportBackup()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">
+              📂 Upload / Restore (.json)
+            </button>
+            <input id="backupFileInput" type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
           </div>
         </div>
       </div>
@@ -563,6 +571,7 @@
     const URL_KEY = 'warungku_gas_url';
     const PENDING_KEY = 'warungku_pending_sync';
     const CFG_KEY = 'warungku_receipt_cfg';
+    const PIN_KEY = 'warungku_security_pin';
 
     let state = loadState();
     let cart = [];
@@ -570,6 +579,55 @@
     let reportMode = 'daily';
     let html5QrCode = null;
     let cameraActive = false;
+    let pinUnlockedSession = false;
+
+    // --- KEAMANAN PIN (STOK, SINKRONISASI, UNDUH & UPLOAD BACKUP) ---
+    function getSecurityPin() {
+      return localStorage.getItem(PIN_KEY) || '1234';
+    }
+
+    function changePinCode() {
+      const current = prompt('Masukkan PIN saat ini (bawaan: 1234):');
+      if (current === null) return;
+      if (current !== getSecurityPin()) {
+        return alert('PIN saat ini salah!');
+      }
+      const nextPin = prompt('Masukkan PIN baru (minimal 4 karakter):');
+      if (!nextPin || nextPin.trim().length < 4) {
+        return alert('PIN baru minimal 4 karakter.');
+      }
+      localStorage.setItem(PIN_KEY, nextPin.trim());
+      pinUnlockedSession = false;
+      updatePinStatusLabel();
+      alert('PIN keamanan berhasil diganti!');
+    }
+
+    function lockPinSession() {
+      pinUnlockedSession = false;
+      updatePinStatusLabel();
+      alert('Sesi PIN dikunci kembali.');
+    }
+
+    function updatePinStatusLabel() {
+      const el = document.getElementById('pinSessionStatus');
+      if (!el) return;
+      el.textContent = pinUnlockedSession
+        ? 'PIN terbuka untuk sesi ini (klik "Kunci Sesi" untuk mengunci lagi)'
+        : 'PIN diminta saat ubah stok, sync, atau backup';
+    }
+
+    function requirePin(strictEachTime = false) {
+      if (!strictEachTime && pinUnlockedSession) return true;
+      const entered = prompt('Masukkan PIN Keamanan:');
+      if (entered === null) return false;
+      if (entered === getSecurityPin()) {
+        pinUnlockedSession = true;
+        updatePinStatusLabel();
+        return true;
+      }
+      alert('PIN salah! Aksi dibatalkan.');
+      return false;
+    }
 
     function defaultData() {
       return {
@@ -579,8 +637,8 @@
         ],
         transactions: [],
         expenses: [],
-        receivables: [], // Piutang pelanggan (kasbon)
-        payables: []     // Hutang toko (barang titipan)
+        receivables: [],
+        payables: []
       };
     }
 
@@ -765,7 +823,7 @@
       } else if (!hasUrl) {
         el.textContent = '● Online — Penyimpanan Lokal';
       } else {
-        el.textContent = pending ? '● Online — Menyinkronkan...' : '● Online & Tersinkron ke Sheets';
+        el.textContent = pending ? '● Online — Ada antrean belum sync' : '● Online & Tersinkron ke Sheets';
       }
 
       const badge = document.getElementById('syncBadge');
@@ -784,6 +842,7 @@
     window.addEventListener('offline', updateNetworkBadge);
 
     function saveGasUrl() {
+      if (!requirePin(false)) return;
       const url = document.getElementById('gasUrlInput').value.trim();
       localStorage.setItem(URL_KEY, url);
       updateNetworkBadge();
@@ -791,6 +850,7 @@
     }
 
     async function pushToCloud(silent = false) {
+      if (!silent && !requirePin(false)) return;
       const url = getGasUrl();
       if (!url) {
         if (!silent) alert('Masukkan dulu URL Web App Google Apps Script di tab Profil & Sync.');
@@ -823,6 +883,7 @@
     }
 
     async function pullFromCloud(silent = false) {
+      if (!silent && !requirePin(false)) return;
       const url = getGasUrl();
       if (!url) {
         if (!silent) alert('Masukkan dulu URL Web App Google Apps Script.');
@@ -864,8 +925,9 @@
     }
 
     async function syncNow() {
-      if (localStorage.getItem(PENDING_KEY) === '1') await pushToCloud(false);
-      else await pullFromCloud(false);
+      if (!requirePin(false)) return;
+      if (localStorage.getItem(PENDING_KEY) === '1') await pushToCloud(true);
+      else await pullFromCloud(true);
     }
 
     function switchTab(tab) {
@@ -879,7 +941,10 @@
           : `tab-btn py-2.5 text-[10px] font-semibold ${active ? 'text-emerald-700 bg-emerald-50' : 'text-slate-600'}`;
       });
 
-      if (tab === 'stok') renderStockTable();
+      if (tab === 'stok') {
+        updatePinStatusLabel();
+        renderStockTable();
+      }
       if (tab === 'hutang') renderHutangPiutang();
       if (tab === 'laporan') renderReport();
       if (tab === 'data') {
@@ -1248,15 +1313,13 @@
             const lunas = sisa === 0;
             return `
               <div class="p-3 rounded-xl border ${lunas ? 'bg-slate-50 border-slate-200' : 'bg-amber-50/40 border-amber-200'} space-y-1.5 text-xs">
-                <div class="flex items-start justify-between gap-2">
-                  <div>
-                    <span class="font-bold text-sm text-slate-800">${r.customerName}</span>
-                    <span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold ${lunas ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-200 text-amber-900'}">
-                      ${lunas ? 'LUNAS' : 'Sisa: ' + fmtRp(sisa)}
-                    </span>
-                    <div class="text-slate-600 mt-0.5">${r.items}</div>
-                    <div class="text-[11px] text-slate-400">${new Date(r.timestamp).toLocaleString('id-ID')} • Total: ${fmtRp(r.totalAmount)} (Dibayar: ${fmtRp(r.paidAmount)})</div>
-                  </div>
+                <div>
+                  <span class="font-bold text-sm text-slate-800">${r.customerName}</span>
+                  <span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold ${lunas ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-200 text-amber-900'}">
+                    ${lunas ? 'LUNAS' : 'Sisa: ' + fmtRp(sisa)}
+                  </span>
+                  <div class="text-slate-600 mt-0.5">${r.items}</div>
+                  <div class="text-[11px] text-slate-400">${new Date(r.timestamp).toLocaleString('id-ID')} • Total: ${fmtRp(r.totalAmount)} (Dibayar: ${fmtRp(r.paidAmount)})</div>
                 </div>
                 <div class="flex items-center gap-1.5 pt-1">
                   ${!lunas ? `<button onclick="payReceivable('${r.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">💰 Bayar / Cicil</button>` : ''}
@@ -1273,15 +1336,13 @@
             const lunas = sisa === 0;
             return `
               <div class="p-3 rounded-xl border ${lunas ? 'bg-slate-50 border-slate-200' : 'bg-rose-50/40 border-rose-200'} space-y-1.5 text-xs">
-                <div class="flex items-start justify-between gap-2">
-                  <div>
-                    <span class="font-bold text-sm text-slate-800">${p.supplierName}</span>
-                    <span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold ${lunas ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-200 text-rose-900'}">
-                      ${lunas ? 'LUNAS' : 'Sisa Setor: ' + fmtRp(sisa)}
-                    </span>
-                    <div class="text-slate-600 mt-0.5">${p.itemNote}</div>
-                    <div class="text-[11px] text-slate-400">${new Date(p.timestamp).toLocaleString('id-ID')} • Total: ${fmtRp(p.totalAmount)} (Disetor: ${fmtRp(p.paidAmount)})</div>
-                  </div>
+                <div>
+                  <span class="font-bold text-sm text-slate-800">${p.supplierName}</span>
+                  <span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold ${lunas ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-200 text-rose-900'}">
+                    ${lunas ? 'LUNAS' : 'Sisa Setor: ' + fmtRp(sisa)}
+                  </span>
+                  <div class="text-slate-600 mt-0.5">${p.itemNote}</div>
+                  <div class="text-[11px] text-slate-400">${new Date(p.timestamp).toLocaleString('id-ID')} • Total: ${fmtRp(p.totalAmount)} (Disetor: ${fmtRp(p.paidAmount)})</div>
                 </div>
                 <div class="flex items-center gap-1.5 pt-1">
                   ${!lunas ? `<button onclick="payPayable('${p.id}')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold">💸 Setor / Cicil</button>` : ''}
@@ -1293,13 +1354,14 @@
         : '<p class="text-xs text-slate-400 text-center py-6">Belum ada catatan hutang barang titipan.</p>';
     }
 
-    // --- STOK & HARGA ---
+    // --- STOK & HARGA (TERKUNCI PIN) ---
     function genBarcode() {
       document.getElementById('prodBarcode').value = '899' + Math.floor(100000000 + Math.random() * 900000000);
     }
 
     function saveProduct(e) {
       e.preventDefault();
+      if (!requirePin(false)) return;
       const editId = document.getElementById('editProdId').value;
       const barcode = document.getElementById('prodBarcode').value.trim();
       const name = document.getElementById('prodName').value.trim();
@@ -1322,6 +1384,7 @@
     }
 
     function editProduct(id) {
+      if (!requirePin(false)) return;
       const p = state.products.find(x => x.id === id);
       if (!p) return;
       document.getElementById('editProdId').value = p.id;
@@ -1344,6 +1407,7 @@
     }
 
     function adjustStock(id, delta) {
+      if (!requirePin(false)) return;
       const p = state.products.find(x => x.id === id);
       if (!p) return;
       const next = p.stock + delta;
@@ -1356,6 +1420,7 @@
     }
 
     function deleteProduct(id) {
+      if (!requirePin(true)) return;
       if (!confirm('Hapus barang ini?')) return;
       state.products = state.products.filter(x => x.id !== id);
       saveState(true);
@@ -1614,7 +1679,7 @@
       URL.revokeObjectURL(url);
     }
 
-    // --- BEBAN & BACKUP ---
+    // --- BEBAN & BACKUP (UNDUH & UPLOAD TERKUNCI PIN) ---
     function addExpense(e) {
       e.preventDefault();
       const title = document.getElementById('expTitle').value.trim();
@@ -1641,6 +1706,7 @@
     }
 
     function exportBackupJSON() {
+      if (!requirePin(false)) return;
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1650,7 +1716,16 @@
       URL.revokeObjectURL(url);
     }
 
+    function triggerImportBackup() {
+      if (!requirePin(false)) return;
+      document.getElementById('backupFileInput').click();
+    }
+
     function importBackupJSON(e) {
+      if (!requirePin(false)) {
+        e.target.value = '';
+        return;
+      }
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -1665,9 +1740,11 @@
           renderHutangPiutang();
           renderReport();
           renderExpenses();
-          alert('Backup berhasil dipulihkan!');
+          alert('Backup berhasil diupload & dipulihkan!');
         } catch {
           alert('File backup tidak valid.');
+        } finally {
+          e.target.value = '';
         }
       };
       reader.readAsText(file);
@@ -1675,6 +1752,7 @@
 
     // Init
     applyPaperStyle();
+    updatePinStatusLabel();
     updateNetworkBadge();
     renderQuickCatalog();
     renderCart();
