@@ -55,28 +55,22 @@
     body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen pb-20 md:pb-8">
+<body class="bg-amber-50/40 text-slate-800 min-h-screen pb-20 md:pb-8">
 
   <!-- ==================== LAYAR LOGIN & SIGN UP ==================== -->
   <div id="authScreen" class="min-h-screen flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-md border border-slate-200/80 space-y-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-md border border-amber-200/80 space-y-4">
       <div class="text-center space-y-1">
-        <div class="w-12 h-12 mx-auto rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-bold text-xl">W</div>
-        <h1 class="font-bold text-lg text-slate-800">Sistem Kasir Multi-Warung</h1>
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-400 text-slate-900 flex items-center justify-center font-bold text-xl shadow-xs">W</div>
+        <h1 class="font-bold text-lg text-slate-900">Sistem Kasir Multi-Warung</h1>
         <p class="text-xs text-slate-500">Masuk dengan email terdaftar atau daftar warung baru dengan kode persetujuan owner.</p>
       </div>
 
-      <div>
-        <label class="text-[11px] font-medium text-slate-500">URL Web App Google Apps Script</label>
-        <input id="authGasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec"
-          class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-      </div>
-
-      <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+      <div class="grid grid-cols-2 gap-1.5 bg-amber-100/70 p-1 rounded-xl">
         <button type="button" onclick="setAuthMode('login')" id="tabAuthLogin"
-          class="py-1.5 rounded-lg text-xs font-bold bg-white text-emerald-800 shadow-sm">Login</button>
+          class="py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-slate-900 shadow-sm">Login</button>
         <button type="button" onclick="setAuthMode('signup')" id="tabAuthSignup"
-          class="py-1.5 rounded-lg text-xs font-semibold text-slate-600">Sign Up (Daftar)</button>
+          class="py-1.5 rounded-lg text-xs font-semibold text-amber-950">Sign Up (Daftar)</button>
       </div>
 
       <!-- Form Login -->
@@ -84,14 +78,14 @@
         <div>
           <label class="text-xs font-medium text-slate-600">Email Warung</label>
           <input id="loginEmail" type="email" required placeholder="warung@contoh.com"
-            class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300" />
+            class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-400" />
         </div>
         <div>
           <label class="text-xs font-medium text-slate-600">Password</label>
           <input id="loginPassword" type="password" required placeholder="••••••••"
-            class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300" />
+            class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-400" />
         </div>
-        <button type="submit" id="btnDoLogin" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">
+        <button type="submit" id="btnDoLogin" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold text-sm shadow-xs">
           Masuk ke Aplikasi
         </button>
       </form>
@@ -102,19 +96,19 @@
           <div>
             <label class="text-xs font-medium text-slate-600">Nama Warung / Toko</label>
             <input id="signupStoreName" type="text" required placeholder="Contoh: Warung Berkah Jaya"
-              class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300" />
+              class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-400" />
           </div>
           <div>
             <label class="text-xs font-medium text-slate-600">Email Warung (Database Akun)</label>
             <input id="signupEmail" type="email" required placeholder="warungberkah@gmail.com"
-              class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300" />
+              class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-400" />
           </div>
           <div>
             <label class="text-xs font-medium text-slate-600">Buat Password (min. 6 karakter)</label>
             <input id="signupPassword" type="password" minlength="6" required placeholder="Minimal 6 karakter"
-              class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300" />
+              class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-400" />
           </div>
-          <button type="submit" id="btnRequestCode" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs sm:text-sm">
+          <button type="submit" id="btnRequestCode" class="w-full py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-500 text-slate-900 font-bold text-xs sm:text-sm">
             ✉ Kirim Permintaan & Kode 8 Digit ke Email Owner
           </button>
         </form>
@@ -123,8 +117,8 @@
           <label class="block text-xs font-semibold text-slate-700">Kode Persetujuan Owner (8 Digit)</label>
           <input id="signupApprovalCode" type="text" maxlength="8" minlength="8" pattern="[0-9]{8}" required
             placeholder="Masukkan 8 digit kode dari owner"
-            class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono tracking-widest text-center text-sm" />
-          <button type="submit" id="btnVerifySignup" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm">
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono tracking-widest text-center text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
+          <button type="submit" id="btnVerifySignup" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold text-xs sm:text-sm">
             ✓ Aktivasi Akun Warung
           </button>
         </form>
@@ -136,18 +130,18 @@
 
   <!-- ==================== MODAL KUNCI PIN PER TAB & IDLE 5 MENIT ==================== -->
   <div id="pinLockModal" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-xl border border-slate-200 space-y-3.5 text-center">
-      <div class="w-11 h-11 mx-auto rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl">🔒</div>
+    <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-xl border border-amber-200 space-y-3.5 text-center">
+      <div class="w-11 h-11 mx-auto rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center text-xl">🔒</div>
       <div>
-        <h3 id="pinLockTitle" class="font-bold text-base text-slate-800">Kunci Keamanan Tab</h3>
+        <h3 id="pinLockTitle" class="font-bold text-base text-slate-900">Kunci Keamanan Tab</h3>
         <p id="pinLockSubtitle" class="text-xs text-slate-500 mt-0.5">Masukkan PIN untuk membuka menu Kasir.</p>
       </div>
       <form onsubmit="submitTabPin(event)" class="space-y-3">
         <input id="tabPinInput" type="password" inputmode="numeric" autocomplete="off" required
           placeholder="••••"
-          class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-center font-mono text-lg tracking-[0.35em] focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-center font-mono text-lg tracking-[0.35em] focus:outline-none focus:ring-2 focus:ring-amber-400" />
         <p id="pinLockError" class="hidden text-xs text-rose-600 font-semibold">PIN salah! Silakan coba lagi.</p>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold text-sm">
           Buka Tab Menu
         </button>
       </form>
@@ -157,34 +151,34 @@
 
   <!-- ==================== APLIKASI UTAMA (SETELAH LOGIN) ==================== -->
   <div id="mainApp" class="hidden">
-    <header class="bg-emerald-700 text-white sticky top-0 z-30 shadow-sm">
+    <header class="bg-amber-400 text-slate-900 sticky top-0 z-30 shadow-sm border-b border-amber-500/30">
       <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div id="headerStoreBadge" class="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center font-bold text-lg shrink-0">W</div>
+          <div id="headerStoreBadge" class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-bold text-lg shrink-0">W</div>
           <div class="min-w-0">
-            <h1 id="headerStoreName" class="font-bold text-base leading-tight truncate">Toko / Warung Saya</h1>
-            <p id="netStatus" class="text-[11px] text-emerald-100 truncate">Mengecek koneksi...</p>
+            <h1 id="headerStoreName" class="font-bold text-base leading-tight truncate text-slate-950">Toko / Warung Saya</h1>
+            <p id="netStatus" class="text-[11px] text-amber-950/80 font-medium truncate">Mengecek koneksi...</p>
           </div>
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
           <button onclick="syncNow()" id="btnQuickSync" title="Sinkronisasi dengan Google Sheets"
-            class="px-3 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-xs font-semibold flex items-center gap-1.5 border border-emerald-500/40">
+            class="px-3 py-1.5 rounded-xl bg-amber-500/90 hover:bg-amber-600 text-slate-950 text-xs font-bold flex items-center gap-1.5 border border-amber-600/30">
             <span id="syncIcon">🔄</span>
             <span class="hidden sm:inline">Sync</span>
           </button>
 
           <button onclick="logoutAccount()" title="Keluar dari akun warung"
-            class="px-2.5 py-1.5 rounded-xl bg-rose-600/90 hover:bg-rose-700 text-xs font-semibold">
+            class="px-2.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">
             Keluar
           </button>
 
-          <nav class="hidden md:flex items-center gap-1 bg-emerald-800/70 p-1 rounded-xl">
-            <button onclick="switchTab('kasir')" data-tab="kasir" class="tab-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-white text-emerald-800">Kasir</button>
-            <button onclick="switchTab('stok')" data-tab="stok" class="tab-btn px-3 py-1.5 rounded-lg text-sm font-medium text-emerald-100 hover:bg-emerald-700">Stok</button>
-            <button onclick="switchTab('hutang')" data-tab="hutang" class="tab-btn px-3 py-1.5 rounded-lg text-sm font-medium text-emerald-100 hover:bg-emerald-700">Hutang & Piutang</button>
-            <button onclick="switchTab('laporan')" data-tab="laporan" class="tab-btn px-3 py-1.5 rounded-lg text-sm font-medium text-emerald-100 hover:bg-emerald-700">Laporan</button>
-            <button onclick="switchTab('data')" data-tab="data" class="tab-btn px-3 py-1.5 rounded-lg text-sm font-medium text-emerald-100 hover:bg-emerald-700">Profil & Sync</button>
+          <nav class="hidden md:flex items-center gap-1 bg-amber-500/45 p-1 rounded-xl">
+            <button onclick="switchTab('kasir')" data-tab="kasir" class="tab-btn px-3 py-1.5 rounded-lg text-sm font-bold bg-white text-amber-950 shadow-2xs">Kasir</button>
+            <button onclick="switchTab('stok')" data-tab="stok" class="tab-btn px-3 py-1.5 rounded-lg text-sm font-semibold text-slate-950 hover:bg-amber-500/50">Stok</button>
+            <button onclick="switchTab('hutang')" data-tab="hutang" class="tab-btn px-3 py-1.5 rounded-lg text-sm font-semibold text-slate-950 hover:bg-amber-500/50">Hutang & Piutang</button>
+            <button onclick="switchTab('laporan')" data-tab="laporan" class="tab-btn px-3 py-1.5 rounded-lg text-sm font-semibold text-slate-950 hover:bg-amber-500/50">Laporan</button>
+            <button onclick="switchTab('data')" data-tab="data" class="tab-btn px-3 py-1.5 rounded-lg text-sm font-semibold text-slate-950 hover:bg-amber-500/50">Profil & Sync</button>
           </nav>
         </div>
       </div>
@@ -194,18 +188,18 @@
       <!-- TAB 1: KASIR -->
       <section id="view-kasir" class="tab-view grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div class="lg:col-span-7 space-y-4">
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-3">
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-200/70 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <label for="scanInput" class="text-sm font-semibold text-slate-700">Scan / Ketik Barcode atau Nama Barang</label>
-              <button onclick="toggleCamera()" id="btnCamera" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200 hover:bg-emerald-100">
+              <button onclick="toggleCamera()" id="btnCamera" class="text-xs px-3 py-1.5 rounded-lg bg-amber-100 text-amber-950 font-semibold border border-amber-300 hover:bg-amber-200">
                 📷 Scan Kamera HP
               </button>
             </div>
 
             <div class="flex gap-2">
               <input id="scanInput" type="text" autocomplete="off" placeholder="Arahkan scanner eksternal lalu Enter, atau ketik nama/barcode..."
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm" />
-              <button onclick="handleScanEnter()" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 shrink-0">
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm" />
+              <button onclick="handleScanEnter()" class="px-4 py-2.5 rounded-xl bg-amber-400 text-slate-900 text-sm font-bold hover:bg-amber-500 shrink-0">
                 Cari
               </button>
             </div>
@@ -216,7 +210,7 @@
             </div>
           </div>
 
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70">
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-200/70">
             <div class="flex items-center justify-between mb-3">
               <h2 class="font-semibold text-sm text-slate-700">Pilih Cepat Barang</h2>
               <span id="catalogCount" class="text-xs text-slate-400">0 item</span>
@@ -226,7 +220,7 @@
         </div>
 
         <div class="lg:col-span-5">
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-3.5 sticky top-20">
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-200/70 space-y-3.5 sticky top-20">
             <div class="flex items-center justify-between border-b pb-2">
               <h2 class="font-bold text-base">Keranjang Belanja</h2>
               <button onclick="clearCart()" class="text-xs text-rose-600 hover:underline font-medium">Kosongkan</button>
@@ -239,24 +233,24 @@
             <div class="border-t pt-3 space-y-2.5 text-sm">
               <div class="flex justify-between font-bold text-base">
                 <span>Total Belanja</span>
-                <span id="cartTotal" class="text-emerald-700">Rp 0</span>
+                <span id="cartTotal" class="text-amber-700">Rp 0</span>
               </div>
               <div class="flex justify-between text-xs text-slate-500">
                 <span>Estimasi Laba Transaksi</span>
-                <span id="cartProfit" class="font-semibold text-emerald-600">Rp 0</span>
+                <span id="cartProfit" class="font-semibold text-amber-700">Rp 0</span>
               </div>
 
               <div>
                 <label class="block text-xs font-medium text-slate-600 mb-1">Metode Pembayaran</label>
                 <div class="grid grid-cols-2 gap-1.5">
                   <button type="button" onclick="setPaymentMode('tunai')" id="btnPayTunai"
-                    class="py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white">💵 Tunai Lunas</button>
+                    class="py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-slate-900">💵 Tunai Lunas</button>
                   <button type="button" onclick="setPaymentMode('kasbon')" id="btnPayKasbon"
                     class="py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">📝 Piutang / Kasbon</button>
                 </div>
               </div>
 
-              <div id="kasbonFields" class="hidden space-y-2 bg-amber-50/70 border border-amber-200 p-2.5 rounded-xl">
+              <div id="kasbonFields" class="hidden space-y-2 bg-amber-50 border border-amber-200 p-2.5 rounded-xl">
                 <div>
                   <label class="block text-[11px] font-semibold text-amber-900">Nama Pelanggan (Wajib)</label>
                   <input id="kasbonCustomer" type="text" placeholder="Contoh: Bu Siti"
@@ -272,10 +266,10 @@
               <div>
                 <label id="cashLabel" class="block text-xs font-medium text-slate-600 mb-1">Uang Tunai Diterima</label>
                 <input id="cashInput" type="number" min="0" oninput="updateChange()" placeholder="0"
-                  class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm font-semibold" />
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm font-semibold" />
               </div>
 
-              <div class="flex justify-between text-sm font-semibold bg-slate-50 px-3 py-2 rounded-xl">
+              <div class="flex justify-between text-sm font-semibold bg-amber-50/70 px-3 py-2 rounded-xl border border-amber-100">
                 <span id="changeLabel">Kembalian</span>
                 <span id="changeDisplay">Rp 0</span>
               </div>
@@ -284,7 +278,7 @@
                 <button onclick="checkout(false)" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm shadow-sm">
                   ✓ Simpan Tanpa Struk
                 </button>
-                <button onclick="checkout(true)" class="py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm">
+                <button onclick="checkout(true)" class="py-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold text-xs sm:text-sm shadow-sm">
                   🖨️ Simpan & Cetak Struk
                 </button>
               </div>
@@ -295,18 +289,18 @@
 
       <!-- TAB 2: STOK & HARGA -->
       <section id="view-stok" class="tab-view hidden space-y-4">
-        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/70 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-amber-200/70 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-2">
-            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 font-semibold text-emerald-800">🔓 Tab Stok Terbuka</span>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-100 font-semibold text-amber-950">🔓 Tab Stok Terbuka</span>
             <span class="text-slate-500">Bebas edit barang di tab ini; terkunci lagi jika pindah tab atau diam 5 menit.</span>
           </div>
-          <button type="button" onclick="changePinOnline()" class="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-semibold hover:bg-amber-100">
+          <button type="button" onclick="changePinOnline()" class="px-3 py-1.5 rounded-lg bg-amber-400/30 text-amber-950 border border-amber-300 font-semibold hover:bg-amber-400/50">
             🌐 Ganti PIN (Online)
           </button>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div class="lg:col-span-4 bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 h-fit">
+          <div class="lg:col-span-4 bg-white rounded-2xl p-4 shadow-sm border border-amber-200/70 h-fit">
             <h2 id="productFormTitle" class="font-bold text-base mb-3">Tambah / Edit Barang</h2>
             <form onsubmit="saveProduct(event)" class="space-y-2.5 text-sm">
               <input type="hidden" id="editProdId" />
@@ -315,7 +309,7 @@
                 <div class="flex gap-1.5 mt-1">
                   <input id="prodBarcode" type="text" required placeholder="Contoh: 8991001"
                     class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-                  <button type="button" onclick="genBarcode()" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold">Auto</button>
+                  <button type="button" onclick="genBarcode()" class="px-2.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-semibold">Auto</button>
                 </div>
               </div>
               <div>
@@ -341,13 +335,13 @@
                   class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 text-sm" />
               </div>
               <div class="flex gap-2 pt-1">
-                <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Simpan Barang</button>
+                <button type="submit" class="flex-1 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold">Simpan Barang</button>
                 <button type="button" onclick="resetProductForm()" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">Batal</button>
               </div>
             </form>
           </div>
 
-          <div class="lg:col-span-8 bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-3">
+          <div class="lg:col-span-8 bg-white rounded-2xl p-4 shadow-sm border border-amber-200/70 space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <h2 class="font-bold text-base">Daftar Stok & Margin Untung</h2>
               <input id="stockSearch" type="text" oninput="renderStockTable()" placeholder="Cari nama atau barcode..."
@@ -356,7 +350,7 @@
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead>
-                  <tr class="border-b bg-slate-50 text-slate-600">
+                  <tr class="border-b bg-amber-50/70 text-slate-700">
                     <th class="p-2.5">Barang</th>
                     <th class="p-2.5">Beli</th>
                     <th class="p-2.5">Jual</th>
@@ -375,7 +369,7 @@
       <!-- TAB 3: HUTANG & PIUTANG -->
       <section id="view-hutang" class="tab-view hidden space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-200 flex items-center justify-between">
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-300 flex items-center justify-between">
             <div>
               <p class="text-xs font-semibold text-amber-800">Total Piutang Pelanggan (Kasbon Belum Lunas)</p>
               <p id="sumPiutang" class="text-xl font-bold text-amber-700 mt-0.5">Rp 0</p>
@@ -392,21 +386,21 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div class="lg:col-span-6 bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-3">
+          <div class="lg:col-span-6 bg-white rounded-2xl p-4 shadow-sm border border-amber-200/70 space-y-3">
             <div class="border-b pb-2">
               <h2 class="font-bold text-base text-amber-900">Piutang Pelanggan (Kasbon)</h2>
               <p class="text-[11px] text-slate-500">Otomatis masuk dari Kasir mode Piutang, atau tambah manual.</p>
             </div>
-            <form onsubmit="addManualReceivable(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2 text-xs bg-slate-50 p-2.5 rounded-xl">
+            <form onsubmit="addManualReceivable(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2 text-xs bg-amber-50/60 p-2.5 rounded-xl border border-amber-100">
               <input id="recCustName" type="text" required placeholder="Nama Pelanggan" class="sm:col-span-4 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" />
               <input id="recItems" type="text" required placeholder="Barang / Catatan" class="sm:col-span-5 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" />
               <input id="recAmount" type="number" min="1" required placeholder="Nominal Rp" class="sm:col-span-3 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" />
-              <button type="submit" class="sm:col-span-12 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold">+ Catat Piutang Manual</button>
+              <button type="submit" class="sm:col-span-12 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold">+ Catat Piutang Manual</button>
             </form>
             <div id="receivableList" class="space-y-2.5 max-h-[420px] overflow-y-auto"></div>
           </div>
 
-          <div class="lg:col-span-6 bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-3">
+          <div class="lg:col-span-6 bg-white rounded-2xl p-4 shadow-sm border border-amber-200/70 space-y-3">
             <div class="border-b pb-2">
               <h2 class="font-bold text-base text-rose-900">Hutang Toko (Barang Titipan)</h2>
               <p class="text-[11px] text-slate-500">Catat barang titipan dari sales/penitip yang harus disetor.</p>
@@ -424,16 +418,16 @@
 
       <!-- TAB 4: LAPORAN -->
       <section id="view-laporan" class="tab-view hidden space-y-4">
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-3">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-200/70 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap gap-1.5">
-              <button onclick="setReportMode('daily')" data-mode="daily" class="rep-mode px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white">Harian</button>
+              <button onclick="setReportMode('daily')" data-mode="daily" class="rep-mode px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-slate-900">Harian</button>
               <button onclick="setReportMode('weekly')" data-mode="weekly" class="rep-mode px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Mingguan</button>
               <button onclick="setReportMode('monthly')" data-mode="monthly" class="rep-mode px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Bulanan</button>
               <button onclick="setReportMode('custom')" data-mode="custom" class="rep-mode px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Berkala Kustom</button>
             </div>
             <div class="flex flex-wrap gap-1.5">
-              <button onclick="printStandardReport()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">🖨️ Cetak Laporan L/R</button>
+              <button onclick="printStandardReport()" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-900 text-xs font-bold hover:bg-amber-500">🖨️ Cetak Laporan L/R</button>
               <button onclick="exportReportCSV()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900">⬇ Export CSV</button>
             </div>
           </div>
@@ -454,27 +448,27 @@
               <p class="text-[11px] text-slate-500">Modal Barang (HPP)</p>
               <p id="repCogs" class="font-bold text-base text-slate-800 mt-0.5">Rp 0</p>
             </div>
-            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
-              <p class="text-[11px] text-emerald-700">Laba Kotor</p>
-              <p id="repGrossProfit" class="font-bold text-base text-emerald-800 mt-0.5">Rp 0</p>
-            </div>
             <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
-              <p class="text-[11px] text-amber-700">Beban Operasional</p>
-              <p id="repExpense" class="font-bold text-base text-amber-800 mt-0.5">Rp 0</p>
+              <p class="text-[11px] text-amber-800">Laba Kotor</p>
+              <p id="repGrossProfit" class="font-bold text-base text-amber-900 mt-0.5">Rp 0</p>
             </div>
-            <div class="col-span-2 lg:col-span-1 p-3 rounded-xl bg-emerald-700 text-white">
-              <p class="text-[11px] text-emerald-100">Laba Rugi Bersih</p>
-              <p id="repNetProfit" class="font-bold text-base mt-0.5">Rp 0</p>
+            <div class="p-3 rounded-xl bg-yellow-50 border border-yellow-300">
+              <p class="text-[11px] text-yellow-800">Beban Operasional</p>
+              <p id="repExpense" class="font-bold text-base text-yellow-900 mt-0.5">Rp 0</p>
+            </div>
+            <div class="col-span-2 lg:col-span-1 p-3 rounded-xl bg-amber-400 text-slate-950 border border-amber-500">
+              <p class="text-[11px] text-amber-950 font-semibold">Laba Rugi Bersih</p>
+              <p id="repNetProfit" class="font-extrabold text-base mt-0.5">Rp 0</p>
             </div>
           </div>
         </div>
 
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-200/70">
           <h3 class="font-bold text-sm mb-3">Rincian Transaksi Periode Ini</h3>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs sm:text-sm">
               <thead>
-                <tr class="border-b bg-slate-50 text-slate-600">
+                <tr class="border-b bg-amber-50/70 text-slate-700">
                   <th class="p-2.5">Waktu</th>
                   <th class="p-2.5">Item Terjual</th>
                   <th class="p-2.5">Status</th>
@@ -492,15 +486,15 @@
 
       <!-- TAB 5: PROFIL & SYNC -->
       <section id="view-data" class="tab-view hidden space-y-4">
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-3">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-200/70 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="font-bold text-base">Profil Warung & Pengaturan Printer</h2>
               <p class="text-xs text-slate-500">Akun aktif: <strong id="activeAccountEmail">-</strong></p>
             </div>
             <div class="flex gap-2">
-              <button onclick="changePinOnline()" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold">🌐 Ganti PIN (Online)</button>
-              <button onclick="testPrintReceipt()" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold">🖨️ Tes Cetak Struk</button>
+              <button onclick="changePinOnline()" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-semibold">🌐 Ganti PIN (Online)</button>
+              <button onclick="testPrintReceipt()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 border border-amber-500/40 text-xs font-bold">🖨️ Tes Cetak Struk</button>
             </div>
           </div>
 
@@ -533,43 +527,43 @@
               <input id="cfgStoreFooter" type="text" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300" />
             </div>
           </div>
-          <button onclick="saveReceiptSettings()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Simpan Profil Warung</button>
+          <button onclick="saveReceiptSettings()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs font-bold">Simpan Profil Warung</button>
         </div>
 
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-3">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-200/70 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="font-bold text-base">Sinkronisasi Cloud Per Email Warung</h2>
               <p class="text-xs text-slate-500">Data terpisah berdasarkan email akun warung yang sedang login.</p>
             </div>
-            <span id="syncBadge" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-medium">Terhubung</span>
+            <span id="syncBadge" class="text-xs px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 font-semibold">Terhubung</span>
           </div>
 
           <div class="flex flex-wrap gap-2 pt-1">
             <button onclick="pushToCloud()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold">⬆ Kirim Data ke Sheets (Push)</button>
-            <button onclick="pullFromCloud()" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold">⬇ Ambil Data dari Sheets (Pull)</button>
+            <button onclick="pullFromCloud()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-semibold">⬇ Ambil Data dari Sheets (Pull)</button>
           </div>
           <p id="lastSyncInfo" class="text-[11px] text-slate-400">Belum pernah sinkronisasi.</p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div class="lg:col-span-6 bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-3">
+          <div class="lg:col-span-6 bg-white rounded-2xl p-4 shadow-sm border border-amber-200/70 space-y-3">
             <h2 class="font-bold text-base">Catat Beban / Pengeluaran Operasional</h2>
             <form onsubmit="addExpense(event)" class="space-y-2.5 text-sm">
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <input id="expTitle" type="text" required placeholder="Keterangan (mis: Plastik/Listrik)" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300" />
                 <input id="expAmount" type="number" min="1" required placeholder="Nominal Rp" class="px-3 py-2 rounded-xl border border-slate-300" />
               </div>
-              <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs">+ Tambah Beban Hari Ini</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold text-xs">+ Tambah Beban Hari Ini</button>
             </form>
             <div id="expenseList" class="divide-y text-xs max-h-60 overflow-y-auto pt-2"></div>
           </div>
 
-          <div class="lg:col-span-6 bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-3">
+          <div class="lg:col-span-6 bg-white rounded-2xl p-4 shadow-sm border border-amber-200/70 space-y-3">
             <h2 class="font-bold text-base">Unduh & Upload Backup Data (.json)</h2>
             <p class="text-xs text-slate-500">Cadangkan atau pulihkan data lokal akun warung ini.</p>
             <div class="flex flex-wrap gap-2 pt-1">
-              <button onclick="exportBackupJSON()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">💾 Unduh Backup (.json)</button>
+              <button onclick="exportBackupJSON()" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs font-bold">💾 Unduh Backup (.json)</button>
               <button type="button" onclick="triggerImportBackup()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">📂 Upload / Restore (.json)</button>
               <input id="backupFileInput" type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
             </div>
@@ -589,14 +583,14 @@
         </div>
         <div id="receiptPreviewBox" class="bg-slate-50 border rounded-xl p-3 font-mono text-xs overflow-y-auto max-h-80"></div>
         <div class="flex gap-2">
-          <button onclick="printThermalReceipt()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">🖨️ Cetak Sekarang</button>
+          <button onclick="printThermalReceipt()" class="flex-1 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold text-xs">🖨️ Cetak Sekarang</button>
           <button onclick="closeReceiptModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs">Tutup</button>
         </div>
       </div>
     </div>
 
-    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 grid grid-cols-5 z-30">
-      <button onclick="switchTab('kasir')" data-tab="kasir" class="tab-btn py-2.5 text-[10px] font-semibold text-emerald-700 bg-emerald-50">Kasir</button>
+    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-amber-200 grid grid-cols-5 z-30">
+      <button onclick="switchTab('kasir')" data-tab="kasir" class="tab-btn py-2.5 text-[10px] font-bold text-amber-950 bg-amber-200/80">Kasir</button>
       <button onclick="switchTab('stok')" data-tab="stok" class="tab-btn py-2.5 text-[10px] font-medium text-slate-600">Stok</button>
       <button onclick="switchTab('hutang')" data-tab="hutang" class="tab-btn py-2.5 text-[10px] font-medium text-slate-600">Hutang</button>
       <button onclick="switchTab('laporan')" data-tab="laporan" class="tab-btn py-2.5 text-[10px] font-medium text-slate-600">Laporan</button>
@@ -605,8 +599,7 @@
   </div>
 
   <script>
-    const DEFAULT_GAS_URL = ''; // Opsional: isi URL Web App Apps Script Anda di sini
-    const GAS_URL_KEY = 'multiwarung_gas_url';
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwvyvZxsb8o0uZdppRvM3KF28iX3fNi00lwVQNu46rmE7T742nuR7ZPIrwB8RkurnNm/exec';
     const SESSION_KEY = 'multiwarung_session';
     const IDLE_TIMEOUT_MS = 5 * 60 * 1000; // 5 menit tidak ada aktivitas -> kunci kembali
 
@@ -626,17 +619,12 @@
     let html5QrCode = null;
     let cameraActive = false;
 
-    // Status kunci PIN per tab menu
     let currentTab = 'kasir';
-    let unlockedTab = null; // null = terkunci, atau berisi nama tab yang sedang terbuka (mis. 'kasir')
+    let unlockedTab = null;
     let idleTimerId = null;
 
     function getGasUrl() {
-      return (localStorage.getItem(GAS_URL_KEY) || DEFAULT_GAS_URL || '').trim();
-    }
-
-    function saveGasUrlValue(url) {
-      localStorage.setItem(GAS_URL_KEY, String(url || '').trim());
+      return String(DEFAULT_GAS_URL || '').trim();
     }
 
     function loadSession() {
@@ -675,16 +663,11 @@
       localStorage.setItem(userPinKey(session.email), String(pin).trim());
     }
 
-    function isTabUnlocked(tab = currentTab) {
-      return Boolean(session && unlockedTab === tab);
-    }
-
     function lockCurrentTab(reasonText) {
       if (!session) return;
       unlockedTab = null;
       clearTimeout(idleTimerId);
 
-      // Sembunyikan konten tab sementara terkunci agar data di layar tidak terlihat sebelum PIN diisi
       document.getElementById('tabContentArea').classList.add('invisible');
 
       const label = TAB_LABELS[currentTab] || currentTab;
@@ -727,7 +710,6 @@
       }, IDLE_TIMEOUT_MS);
     }
 
-    // Pantau aktivitas pengguna (klik, sentuh, ketik, scroll) untuk mereset hitungan 5 menit
     ['click', 'touchstart', 'keydown', 'scroll'].forEach(evt => {
       document.addEventListener(evt, () => {
         if (session && unlockedTab !== null) {
@@ -741,7 +723,7 @@
         return alert('Anda sedang offline! Mengubah PIN harus dalam kondisi online agar tersimpan ke database akun.');
       }
       const url = getGasUrl();
-      if (!url || !session) return alert('Koneksi atau sesi tidak tersedia.');
+      if (!url || !session) return alert('URL server atau sesi tidak tersedia.');
 
       const currentPin = prompt('Masukkan PIN saat ini:');
       if (currentPin === null) return;
@@ -784,8 +766,8 @@
 
     function setAuthMode(mode) {
       const isLogin = mode === 'login';
-      document.getElementById('tabAuthLogin').className = `py-1.5 rounded-lg text-xs font-bold ${isLogin ? 'bg-white text-emerald-800 shadow-sm' : 'text-slate-600'}`;
-      document.getElementById('tabAuthSignup').className = `py-1.5 rounded-lg text-xs font-bold ${!isLogin ? 'bg-white text-emerald-800 shadow-sm' : 'text-slate-600'}`;
+      document.getElementById('tabAuthLogin').className = `py-1.5 rounded-lg text-xs font-bold ${isLogin ? 'bg-amber-400 text-slate-900 shadow-sm' : 'text-amber-950'}`;
+      document.getElementById('tabAuthSignup').className = `py-1.5 rounded-lg text-xs font-bold ${!isLogin ? 'bg-amber-400 text-slate-900 shadow-sm' : 'text-amber-950'}`;
       document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
       document.getElementById('signupBox').classList.toggle('hidden', isLogin);
       document.getElementById('authFeedback').textContent = '';
@@ -793,13 +775,9 @@
 
     async function submitSignupRequest(e) {
       e.preventDefault();
-      const url = document.getElementById('authGasUrl').value.trim();
-      saveGasUrlValue(url);
+      const url = getGasUrl();
       if (!navigator.onLine) {
         return setAuthFeedback('Anda sedang offline! Pendaftaran membutuhkan koneksi internet.', true);
-      }
-      if (!url) {
-        return setAuthFeedback('Masukkan URL Web App Google Apps Script terlebih dahulu.', true);
       }
 
       const storeName = document.getElementById('signupStoreName').value.trim();
@@ -831,8 +809,7 @@
 
     async function submitVerifySignup(e) {
       e.preventDefault();
-      const url = document.getElementById('authGasUrl').value.trim();
-      saveGasUrlValue(url);
+      const url = getGasUrl();
       if (!navigator.onLine) {
         return setAuthFeedback('Anda sedang offline! Aktivasi akun membutuhkan koneksi internet.', true);
       }
@@ -870,13 +847,9 @@
 
     async function submitLogin(e) {
       e.preventDefault();
-      const url = document.getElementById('authGasUrl').value.trim();
-      saveGasUrlValue(url);
+      const url = getGasUrl();
       if (!navigator.onLine) {
-        return setAuthFeedback('Anda sedang offline! Login pertama membutuhkan koneksi internet.', true);
-      }
-      if (!url) {
-        return setAuthFeedback('Masukkan URL Web App Google Apps Script terlebih dahulu.', true);
+        return setAuthFeedback('Anda sedang offline! Login membutuhkan koneksi internet.', true);
       }
 
       const email = document.getElementById('loginEmail').value.trim().toLowerCase();
@@ -937,7 +910,6 @@
       applyPaperStyle();
       updateNetworkBadge();
 
-      // Buka awal aplikasi selalu ke menu Kasir dan wajib meminta PIN
       switchTab('kasir');
 
       if (navigator.onLine && getGasUrl()) {
@@ -1271,8 +1243,8 @@
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const active = btn.dataset.tab === tab;
         btn.className = btn.closest('header')
-          ? `tab-btn px-3 py-1.5 rounded-lg text-sm font-medium ${active ? 'bg-white text-emerald-800' : 'text-emerald-100 hover:bg-emerald-700'}`
-          : `tab-btn py-2.5 text-[10px] font-semibold ${active ? 'text-emerald-700 bg-emerald-50' : 'text-slate-600'}`;
+          ? `tab-btn px-3 py-1.5 rounded-lg text-sm font-medium ${active ? 'bg-white text-amber-950 font-bold shadow-2xs' : 'text-slate-950 font-semibold hover:bg-amber-500/50'}`
+          : `tab-btn py-2.5 text-[10px] ${active ? 'font-bold text-amber-950 bg-amber-200/80' : 'font-medium text-slate-600'}`;
       });
 
       if (tab === 'stok') renderStockTable();
@@ -1293,7 +1265,6 @@
         renderCart();
       }
 
-      // Setiap masuk / pindah tab menu (termasuk awal buka ke Kasir), kunci & minta PIN
       lockCurrentTab();
     }
 
@@ -1350,9 +1321,9 @@
       document.getElementById('catalogCount').textContent = `${list.length} item`;
       document.getElementById('quickCatalog').innerHTML = list.map(p => `
         <button onclick="addToCart('${p.id}')" ${p.stock <= 0 ? 'disabled' : ''}
-          class="text-left p-2.5 rounded-xl border transition ${p.stock <= 0 ? 'bg-slate-50 opacity-50 cursor-not-allowed' : 'hover:border-emerald-500 hover:bg-emerald-50/40 border-slate-200'}">
+          class="text-left p-2.5 rounded-xl border transition ${p.stock <= 0 ? 'bg-slate-50 opacity-50 cursor-not-allowed' : 'hover:border-amber-400 hover:bg-amber-50/50 border-slate-200'}">
           <div class="font-semibold text-xs sm:text-sm text-slate-800 line-clamp-1">${p.name}</div>
-          <div class="text-xs font-bold text-emerald-700 mt-0.5">${fmtRp(p.sellPrice)}</div>
+          <div class="text-xs font-bold text-amber-700 mt-0.5">${fmtRp(p.sellPrice)}</div>
           <div class="text-[11px] text-slate-500 mt-0.5">Stok: ${p.stock}</div>
         </button>
       `).join('');
@@ -1381,8 +1352,8 @@
     function setPaymentMode(mode) {
       paymentMode = mode;
       const isKasbon = mode === 'kasbon';
-      document.getElementById('btnPayTunai').className = `py-1.5 rounded-xl text-xs font-semibold ${!isKasbon ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}`;
-      document.getElementById('btnPayKasbon').className = `py-1.5 rounded-xl text-xs font-semibold ${isKasbon ? 'bg-amber-600 text-white' : 'bg-slate-100 text-slate-700'}`;
+      document.getElementById('btnPayTunai').className = `py-1.5 rounded-xl text-xs font-bold ${!isKasbon ? 'bg-amber-400 text-slate-900' : 'bg-slate-100 text-slate-700'}`;
+      document.getElementById('btnPayKasbon').className = `py-1.5 rounded-xl text-xs font-bold ${isKasbon ? 'bg-amber-400 text-slate-900' : 'bg-slate-100 text-slate-700'}`;
       document.getElementById('kasbonFields').classList.toggle('hidden', !isKasbon);
       document.getElementById('cashLabel').textContent = isKasbon ? 'Uang Muka / DP (Isi 0 jika hutang penuh)' : 'Uang Tunai Diterima';
       document.getElementById('changeLabel').textContent = isKasbon ? 'Sisa Piutang Pelanggan' : 'Kembalian';
@@ -1413,7 +1384,7 @@
         const prf = (item.sellPrice - item.buyPrice) * item.qty;
         total += sub; profit += prf;
         return `
-          <div class="flex items-center justify-between gap-2 bg-slate-50 p-2 rounded-xl">
+          <div class="flex items-center justify-between gap-2 bg-amber-50/50 border border-amber-100 p-2 rounded-xl">
             <div class="min-w-0">
               <div class="font-semibold text-slate-800 truncate">${item.name}</div>
               <div class="text-xs text-slate-500">${fmtRp(item.sellPrice)} x ${item.qty} = <strong>${fmtRp(sub)}</strong></div>
@@ -1421,7 +1392,7 @@
             <div class="flex items-center gap-1 shrink-0">
               <button onclick="changeQty('${item.id}', -1)" class="w-6 h-6 rounded-lg bg-slate-200 font-bold">-</button>
               <span class="w-5 text-center font-semibold">${item.qty}</span>
-              <button onclick="changeQty('${item.id}', 1)" class="w-6 h-6 rounded-lg bg-emerald-600 text-white font-bold">+</button>
+              <button onclick="changeQty('${item.id}', 1)" class="w-6 h-6 rounded-lg bg-amber-400 text-slate-900 font-bold">+</button>
             </div>
           </div>
         `;
@@ -1437,11 +1408,11 @@
       const el = document.getElementById('changeDisplay');
       if (paymentMode === 'kasbon') {
         el.textContent = fmtRp(Math.max(0, total - cash));
-        el.className = 'text-amber-700 font-bold';
+        el.className = 'text-amber-800 font-bold';
       } else {
         const diff = cash - total;
         el.textContent = fmtRp(Math.max(0, diff));
-        el.className = diff < 0 && cash > 0 ? 'text-rose-600 font-bold' : 'text-emerald-700 font-bold';
+        el.className = diff < 0 && cash > 0 ? 'text-rose-600 font-bold' : 'text-amber-800 font-bold';
       }
     }
 
@@ -1566,15 +1537,15 @@
             const sisa = Math.max(0, r.totalAmount - r.paidAmount);
             const lunas = sisa === 0;
             return `
-              <div class="p-3 rounded-xl border ${lunas ? 'bg-slate-50 border-slate-200' : 'bg-amber-50/40 border-amber-200'} space-y-1.5 text-xs">
+              <div class="p-3 rounded-xl border ${lunas ? 'bg-slate-50 border-slate-200' : 'bg-amber-50/60 border-amber-200'} space-y-1.5 text-xs">
                 <div>
                   <span class="font-bold text-sm text-slate-800">${r.customerName}</span>
-                  <span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold ${lunas ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-200 text-amber-900'}">${lunas ? 'LUNAS' : 'Sisa: ' + fmtRp(sisa)}</span>
+                  <span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold ${lunas ? 'bg-amber-200 text-amber-950' : 'bg-amber-300 text-amber-950'}">${lunas ? 'LUNAS' : 'Sisa: ' + fmtRp(sisa)}</span>
                   <div class="text-slate-600 mt-0.5">${r.items}</div>
                   <div class="text-[11px] text-slate-400">${new Date(r.timestamp).toLocaleString('id-ID')} • Total: ${fmtRp(r.totalAmount)} (Dibayar: ${fmtRp(r.paidAmount)})</div>
                 </div>
                 <div class="flex items-center gap-1.5 pt-1">
-                  ${!lunas ? `<button onclick="payReceivable('${r.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">💰 Bayar / Cicil</button>` : ''}
+                  ${!lunas ? `<button onclick="payReceivable('${r.id}')" class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold">💰 Bayar / Cicil</button>` : ''}
                   <button onclick="deleteReceivable('${r.id}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600">Hapus</button>
                 </div>
               </div>
@@ -1590,7 +1561,7 @@
               <div class="p-3 rounded-xl border ${lunas ? 'bg-slate-50 border-slate-200' : 'bg-rose-50/40 border-rose-200'} space-y-1.5 text-xs">
                 <div>
                   <span class="font-bold text-sm text-slate-800">${p.supplierName}</span>
-                  <span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold ${lunas ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-200 text-rose-900'}">${lunas ? 'LUNAS' : 'Sisa Setor: ' + fmtRp(sisa)}</span>
+                  <span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold ${lunas ? 'bg-amber-200 text-amber-950' : 'bg-rose-200 text-rose-900'}">${lunas ? 'LUNAS' : 'Sisa Setor: ' + fmtRp(sisa)}</span>
                   <div class="text-slate-600 mt-0.5">${p.itemNote}</div>
                   <div class="text-[11px] text-slate-400">${new Date(p.timestamp).toLocaleString('id-ID')} • Total: ${fmtRp(p.totalAmount)} (Disetor: ${fmtRp(p.paidAmount)})</div>
                 </div>
@@ -1604,7 +1575,7 @@
         : '<p class="text-xs text-slate-400 text-center py-6">Belum ada catatan hutang barang titipan.</p>';
     }
 
-    // ==================== STOK & HARGA (BEBAS DI DALAM TAB STOK SETELAH PIN TAB DIBUKA) ====================
+    // ==================== STOK & HARGA ====================
     function genBarcode() {
       document.getElementById('prodBarcode').value = '899' + Math.floor(100000000 + Math.random() * 900000000);
     }
@@ -1674,11 +1645,11 @@
             <td class="p-2.5"><div class="font-semibold">${p.name}</div><div class="text-[11px] text-slate-400">${p.barcode}</div></td>
             <td class="p-2.5">${fmtRp(p.buyPrice)}</td>
             <td class="p-2.5 font-medium">${fmtRp(p.sellPrice)}</td>
-            <td class="p-2.5 ${margin >= 0 ? 'text-emerald-700' : 'text-rose-600'} font-semibold">${fmtRp(margin)}</td>
+            <td class="p-2.5 ${margin >= 0 ? 'text-amber-800' : 'text-rose-600'} font-semibold">${fmtRp(margin)}</td>
             <td class="p-2.5 font-bold">${p.stock}</td>
             <td class="p-2.5 text-right whitespace-nowrap space-x-1">
-              <button onclick="adjustStock('${p.id}', 1)" class="px-2 py-1 rounded bg-emerald-100 text-emerald-800 font-bold">+1</button>
-              <button onclick="adjustStock('${p.id}', -1)" class="px-2 py-1 rounded bg-amber-100 text-amber-800 font-bold">-1</button>
+              <button onclick="adjustStock('${p.id}', 1)" class="px-2 py-1 rounded bg-amber-200 text-amber-950 font-bold">+1</button>
+              <button onclick="adjustStock('${p.id}', -1)" class="px-2 py-1 rounded bg-yellow-100 text-yellow-900 font-bold">-1</button>
               <button onclick="editProduct('${p.id}')" class="px-2 py-1 rounded bg-slate-100 text-slate-700">Edit</button>
               <button onclick="deleteProduct('${p.id}')" class="px-2 py-1 rounded bg-rose-50 text-rose-600">Hapus</button>
             </td>
@@ -1692,7 +1663,7 @@
       reportMode = mode;
       document.querySelectorAll('.rep-mode').forEach(b => {
         const active = b.dataset.mode === mode;
-        b.className = `rep-mode px-3 py-1.5 rounded-xl text-xs font-semibold ${active ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}`;
+        b.className = `rep-mode px-3 py-1.5 rounded-xl text-xs ${active ? 'font-bold bg-amber-400 text-slate-900' : 'font-semibold bg-slate-100 text-slate-700'}`;
       });
       document.getElementById('customDateBox').classList.toggle('hidden', mode !== 'custom');
       renderReport();
@@ -1742,10 +1713,10 @@
               <tr>
                 <td class="p-2.5 text-xs text-slate-500">${new Date(t.timestamp).toLocaleString('id-ID')}</td>
                 <td class="p-2.5">${t.items}</td>
-                <td class="p-2.5 text-xs">${isKasbon ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">Kasbon: ${t.customerName}</span>` : `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-medium">Tunai</span>`}</td>
+                <td class="p-2.5 text-xs">${isKasbon ? `<span class="px-2 py-0.5 rounded-full bg-amber-200 text-amber-950 font-semibold">Kasbon: ${t.customerName}</span>` : `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200 font-medium">Tunai</span>`}</td>
                 <td class="p-2.5 font-semibold">${fmtRp(t.revenue)}</td>
                 <td class="p-2.5 text-slate-600">${fmtRp(t.cogs)}</td>
-                <td class="p-2.5 font-bold text-emerald-700">${fmtRp(t.profit)}</td>
+                <td class="p-2.5 font-bold text-amber-800">${fmtRp(t.profit)}</td>
                 <td class="p-2.5 text-right"><button onclick="reprintTx('${t.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold">🖨️</button></td>
               </tr>
             `;
@@ -1781,9 +1752,9 @@
           <tbody>
             <tr><td style="border:1px solid #cbd5e1;padding:7px 10px;">Omzet Penjualan</td><td style="border:1px solid #cbd5e1;padding:7px 10px;text-align:right;font-weight:600;">${fmtRp(revenue)}</td></tr>
             <tr><td style="border:1px solid #cbd5e1;padding:7px 10px;">Modal Barang (HPP)</td><td style="border:1px solid #cbd5e1;padding:7px 10px;text-align:right;">${fmtRp(cogs)}</td></tr>
-            <tr style="background:#f0fdf4;"><td style="border:1px solid #cbd5e1;padding:7px 10px;font-weight:700;">Laba Kotor</td><td style="border:1px solid #cbd5e1;padding:7px 10px;text-align:right;font-weight:700;">${fmtRp(grossProfit)}</td></tr>
+            <tr style="background:#fefce8;"><td style="border:1px solid #cbd5e1;padding:7px 10px;font-weight:700;">Laba Kotor</td><td style="border:1px solid #cbd5e1;padding:7px 10px;text-align:right;font-weight:700;">${fmtRp(grossProfit)}</td></tr>
             <tr><td style="border:1px solid #cbd5e1;padding:7px 10px;">Beban Operasional</td><td style="border:1px solid #cbd5e1;padding:7px 10px;text-align:right;">${fmtRp(expenseTotal)}</td></tr>
-            <tr style="background:#ecfdf5;"><td style="border:1px solid #cbd5e1;padding:8px 10px;font-weight:700;">LABA RUGI BERSIH</td><td style="border:1px solid #cbd5e1;padding:8px 10px;text-align:right;font-weight:700;">${fmtRp(netProfit)}</td></tr>
+            <tr style="background:#fef9c3;"><td style="border:1px solid #cbd5e1;padding:8px 10px;font-weight:700;">LABA RUGI BERSIH</td><td style="border:1px solid #cbd5e1;padding:8px 10px;text-align:right;font-weight:700;">${fmtRp(netProfit)}</td></tr>
             <tr><td style="border:1px solid #cbd5e1;padding:6px 10px;font-size:12px;">Saldo Piutang Pelanggan</td><td style="border:1px solid #cbd5e1;padding:6px 10px;text-align:right;font-size:12px;">${fmtRp(totalPiutang)}</td></tr>
             <tr><td style="border:1px solid #cbd5e1;padding:6px 10px;font-size:12px;">Saldo Hutang Barang Titipan</td><td style="border:1px solid #cbd5e1;padding:6px 10px;text-align:right;font-size:12px;">${fmtRp(totalHutang)}</td></tr>
           </tbody>
@@ -1843,7 +1814,6 @@
     }
 
     // Init
-    document.getElementById('authGasUrl').value = getGasUrl();
     if (session && session.email && session.passwordHash) {
       enterMainApp();
     }
